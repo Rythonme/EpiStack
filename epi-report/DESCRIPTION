@@ -1,0 +1,21 @@
+Package: epiReport
+Type: Package
+Title: Single-File HTML Reporting for Surveillance Layers
+Version: 0.1.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Reporting layer (L5) of the EpiStack ecosystem. Assembles
+    results from surveillance layers into standalone, offline HTML reports
+    and static report sites. Provides reusable SVG primitives (line, bar,
+    grid and concentration curves), table/card/KPI builders, built-in CSS
+    themes, a redaction switch for sharing, and a self-contained page writer.
+    All output uses base R only; no pandoc, rmarkdown or JavaScript dependency.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: utils
+Suggests: epiCore
+NeedsCompilation: no
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues

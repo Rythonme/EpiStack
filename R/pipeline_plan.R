@@ -55,7 +55,7 @@ EPI_STACK_PLAN <- list(
     list(id = "L4", name = "epi-ineq",    role = "集中指数 / SII / 可达性",
          current_impl = "formal", impl = "epi-ineq/R/*.R", satellite = "epi-ineq",    since = "2027-04"),
     list(id = "L5", name = "epi-report",  role = "单文件 HTML 报告与看板",
-         current_impl = "thin",   impl = "手写内联 SVG，零 pandoc", satellite = "epi-report",  since = "2027-06"),
+         current_impl = "formal", impl = "epi-report/R/*.R", satellite = "epi-report",  since = "2027-05"),
     list(id = "L6", name = "epi-flow",    role = "编排 / 缓存 / 可复现清单",
          current_impl = "thin",   impl = "pipeline.R + manifest + golden", satellite = "epi-flow",    since = "2027-08")
   ),
@@ -122,6 +122,15 @@ EPI_STACK_PLAN <- list(
       report = "稳健性体检报告.html"
     ),
     list(
+      id = "report_l5", label = "L5 报告演示：四类 SVG → 装配 → 看板 → 脱敏",
+      script = "report_demo/run_report.R",
+      layers = c("L5"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("report_demo/run_report.R"),
+      outputs = c("能力演示报告.html", "看板.html", "脱敏演示.html"),
+      report = "能力演示报告.html"
+    ),
+    list(
       id = "panel_demo", label = "模拟面板端到端演示（默认）",
       script = "case_panel/run_panel.R",
       layers = c("L0", "L1", "L2", "L3", "L4", "L5", "L6"),
@@ -147,7 +156,7 @@ EPI_STACK_PLAN <- list(
   ),
   shared_inputs = c(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
-    "bootstrap_ineq.R", "bootstrap_robust.R",
+    "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -178,6 +187,9 @@ EPI_STACK_PLAN <- list(
     "epi-robust/DESCRIPTION", "epi-robust/NAMESPACE",
     "epi-robust/R/utils.R", "epi-robust/R/example.R", "epi-robust/R/weights.R",
     "epi-robust/R/maup.R", "epi-robust/R/conley.R", "epi-robust/R/multiplicity.R",
-    "epi-robust/R/robust.R", "epi-robust/R/report.R"
+    "epi-robust/R/robust.R", "epi-robust/R/report.R",
+    "epi-report/DESCRIPTION", "epi-report/NAMESPACE",
+    "epi-report/R/utils.R", "epi-report/R/chart.R", "epi-report/R/theme.R",
+    "epi-report/R/bundle.R", "epi-report/R/example.R"
   )
 )

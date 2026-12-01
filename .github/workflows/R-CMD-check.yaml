@@ -31,6 +31,8 @@ jobs:
           R CMD build epi-alert
           R CMD build epi-space
           R CMD build epi-ineq
+          R CMD build epi-robust
+          R CMD build epi-report
 
       - name: R CMD check (0 ERROR 为准)
         # --ignore-warnings：唯一已知 WARNING 是 R 源码 UTF-8 中文注释的
@@ -46,6 +48,8 @@ jobs:
           R CMD check --no-manual --no-build-vignettes --ignore-warnings epiAlert_*.tar.gz
           R CMD check --no-manual --no-build-vignettes --ignore-warnings epiSpace_*.tar.gz
           R CMD check --no-manual --no-build-vignettes --ignore-warnings epiIneq_*.tar.gz
+          R CMD check --no-manual --no-build-vignettes --ignore-warnings epiRobust_*.tar.gz
+          R CMD check --no-manual --no-build-vignettes --ignore-warnings epiReport_*.tar.gz
           for LOG in *.Rcheck/00check.log; do
             echo "=== $LOG ==="
             tail -n 20 "$LOG"
@@ -61,6 +65,9 @@ jobs:
           Rscript epi-alert/tests/test_epi_alert.R
           Rscript epi-space/tests/test_epi_space.R
           Rscript epi-ineq/tests/test_epi_ineq.R
+          Rscript epi-report/tests/test_epi_report.R
+          # epiRobust 用 testthat；CI 未装时由 R CMD check 按 Suggests 降级跳过
+          Rscript -e "if (requireNamespace('testthat', quietly = TRUE)) { setwd('epi-robust'); source('tests/testthat.R') } else message('testthat not available; skipped')"
 
       - name: End-to-end pipeline + golden smoke test
         # 默认只跑合成数据六层切片；--check 会以 golden 基线逐项校验，

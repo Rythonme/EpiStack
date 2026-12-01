@@ -12,10 +12,10 @@ EpiStack 按层交付：每个月把一层从薄实现换成独立 R 包，层�
 | L3 | `epiSpace` | 已发布 | Moran / LISA / 热点、BYM2 模板 | [`v0.4.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.4.0) |
 | L3.5 | `epiRobust` | 已发布 | MAUP、邻接敏感性、Conley HAC SE、多重比较校正、体检报告 | [`v0.6.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.6.0) |
 | L4 | `epiIneq` | 已发布 | 集中指数 / SII / 分解、可达性 | [`v0.5.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.5.0) |
-| L5 | `epiReport` | 计划 | 报告汇编、脱敏开关、交互看板 | — |
+| L5 | `epiReport` | 已发布 | 内联 SVG 图表、单文件报告装配、脱敏、无 JS 看板 | [`v0.7.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.7.0) |
 | L6 | `epiFlow` | 计划 | 全流水线编排、增量重跑、定时调度 | — |
 
-L5–L6 目前由 `vertical_slice/run_e2e.R` 中的薄实现承担，接口与将来的正式包一致，换实现时下游不用改。
+L6 目前由 `pipeline.R` 与 `vertical_slice/run_e2e.R` 中的薄实现承担，接口与将来的正式包一致，换实现时下游不用改。
 
 ## 版本约定
 

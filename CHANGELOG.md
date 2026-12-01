@@ -2,6 +2,23 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v0.7.0 — 2026-12-01
+
+### epiReport 0.1.0（L5 单文件 HTML 报告）
+
+- 四类内联 SVG 图表原语：折线（可带基线带与圆点）、降序条形、格网热力、集中曲线；零外部资源、零 JavaScript。
+- CSS 主题 `report_css()`（default / compact 两套）、装配原语 `report_table()` / `report_kpi()` / `report_stages()` / `report_card()`、一站式 `report_page()`（含 banner 警示条位）与静态站索引 `report_site()`。
+- 汇编 `report_bundle()` / `report_bundle_page()`；无 JS 交互看板 `report_dashboard()`（`<details>` 展开）；分享前脱敏 `report_redact()`。
+- `report_example()` 确定性合成示例与 `report_methods()` 方法速查表；18 个导出、19 篇中文 Rd、50 项单测。
+- 两处切片 L5 改用本包：`vertical_slice/run_e2e.R` 与 `case_panel/run_panel.R` 删除手写 SVG/CSS/装配，图表、主题与页面装配由 epiReport 提供，业务文案与数据聚合留在切片；golden 37 项数值与 HTML 关键断言逐项不变。
+- 新增 `report_demo/run_report.R` 独立演示（能力报告 / 看板 / 脱敏三件产物）与 `report_l5` 编排阶段。
+
+### 其他
+
+- 主仓版本号自 v0.6.0 起跟随当次发布层（README 顶部版本行在 v0.5.0 发布时漏更，本次一并修正为 v0.7.0）。
+- CI 工作流补上 epiRobust 与 epiReport 的 build / check / 单测（epiRobust 的 testthat 在 CI 未装时降级跳过）。
+- `bootstrap_report.R`：与各层同款的加载引导（正式包优先，断网回退 source）。
+
 ## 未发布
 
 - 产物清单与运行日志改用相对路径，不再把本机目录写进可转发的结果；统计口径与 golden 基线不变。

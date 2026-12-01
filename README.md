@@ -3,7 +3,7 @@
 把原始传染病监测数据，变成可发布的异常预警、空间风险图和健康不平等分析报告。
 纯 R 实现，零第三方依赖，断网可跑。
 
-[English](README.en.md) · 版本 `v0.5.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+[English](README.en.md) · 版本 `v0.7.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
 
 [![R-CMD-check](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -22,7 +22,7 @@
 | L5 | `epiReport` | 单文件 HTML 报告 | 各层结果 → 可转发成果 |
 | L6 | `epiFlow` | 编排与可复现清单 | 全部 → 一键复现 |
 
-已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）与 L4（`epiIneq`），其余层按月发布，接口不变。
+已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）与 L5（`epiReport`），其余层按月发布，接口不变。
 
 契约——所有层只认这三样东西：
 
@@ -76,12 +76,19 @@ install.packages(
   repos = NULL, type = "source"
 )
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq)
+# L5 单文件报告与看板
+install.packages(
+  "https://github.com/Rythonme/EpiStack/releases/download/v0.7.0/epiReport_0.1.0.tar.gz",
+  repos = NULL, type = "source"
+)
+
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport)
 ```
 
 纯 R，无需编译工具，也不需要 Rtools。开发版安装方式见 [epi-core/README.md](epi-core/README.md)、
 [epi-ingest/README.md](epi-ingest/README.md)、[epi-alert/README.md](epi-alert/README.md)、
-[epi-space/README.md](epi-space/README.md)、[epi-robust/README.md](epi-robust/README.md) 与 [epi-ineq/README.md](epi-ineq/README.md)。
+[epi-space/README.md](epi-space/README.md)、[epi-robust/README.md](epi-robust/README.md)、
+[epi-ineq/README.md](epi-ineq/README.md) 与 [epi-report/README.md](epi-report/README.md)。
 
 ## 快速开始
 
@@ -249,6 +256,28 @@ robust_report(x, "稳健性体检报告.html")
 演示中原始尺度 I = +0.9055，3× 聚合后翻转为 −0.0009，12 个显著热点校正后仅剩 1 个。
 `robust_methods()` 列出各检查的适用边界；包本身只依赖 `stats` / `utils`。
 
+## 用 `epiReport` 把结果变成可转发的单页报告
+
+```r
+library(epiReport)
+
+ex <- report_example()              # 确定性合成数据，无随机数
+b <- report_bundle("周报", kpis = list(
+       rec = list(value = nrow(ex$counts), label = "记录数", tone = "g")),
+     sections = list(
+       trend = list(title = "时序与基线带",
+                    html = svg_line(paste0("第", ex$band$period, "期"),
+                                    ex$band$upper - 16, upper = ex$band$upper))))
+report_bundle_page(b, "周报.html")   # 单文件 HTML，无外部资源、无 JS
+report_dashboard(project_items, file = "看板.html")   # 无 JS 交互看板
+report_redact(df, c("真实地区名|机构名"))             # 分享前脱敏
+```
+
+四个图表原语（折线/条形/格网/集中曲线）都返回自包含的内联 SVG；
+`report_page()` 把 header、KPI、卡片、footer 装配成一个可以直接发微信/邮件的 HTML。
+所有文本出口统一转义，`report_redact()` 在拼报告前把敏感串换成掩码；
+`report_methods()` 列出各原语的适用场景。
+
 ## 数据与隐私
 
 仓库只包含合成数据：`demo/make_demo_data.R` 用固定种子生成 31 个虚构地区（`D01`–`D31`）的面板，不对应任何真实行政区。所有示例和默认链路都只跑这份数据。
@@ -265,11 +294,13 @@ EpiStack/
 ├── epi-space/                 # L3：正式 R 包（Moran / LISA / 热点 / BYM2 模板）
 ├── epi-robust/                # L3.5：正式 R 包（MAUP / 权重 / Conley SE / 多重比较）
 ├── epi-ineq/                  # L4：正式 R 包（集中曲线 / CI / SII / 分解 / 可达性）
+├── epi-report/                # L5：正式 R 包（SVG 图表 / 装配 / 看板 / 脱敏）
 ├── ingest_demo/               # L1 演示：合成数据 → 质控单 → 契约等价性
 ├── alert_demo/                # L2 演示：注入暴发 → 回溯评估 → 预警单
 ├── space_demo/                # L3 演示：注入角落聚集 → 热点识别 → 分析单
 ├── ineq_demo/                 # L4 演示：弱势负担格网 → CI/SII → 分解 → 可达性
 ├── robust_demo/               # L3.5 演示：多尺度 / 多邻接 → 稳健性体检报告
+├── report_demo/               # L5 演示：四类 SVG → 装配 → 看板 → 脱敏
 ├── demo/                      # 合成数据生成器
 ├── vertical_slice/            # 六层端到端示例
 ├── case_panel/                # 面板用例（默认模拟数据，--local 读本地私有数据）
@@ -289,6 +320,7 @@ EpiStack/
 - [epi-space/README.md](epi-space/README.md) —— L3 包的使用与安装细节
 - [epi-robust/README.md](epi-robust/README.md) —— L3.5 包的使用与安装细节
 - [epi-ineq/README.md](epi-ineq/README.md) —— L4 包的使用与安装细节
+- [epi-report/README.md](epi-report/README.md) —— L5 包的使用与安装细节
 
 ## 许可
 

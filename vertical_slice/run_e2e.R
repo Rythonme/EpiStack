@@ -6,8 +6,8 @@
 # 用法：Rscript run_e2e.R [输出报告.html]
 # 依赖：base R + 本仓正式包 epi-core（自动安装到 .rlib/，断网时回退源码加载）
 # 数据：内置合成数据（模拟"原始多源面板"），固定随机种子，可完全复现
-# 说明：L0 / L1 / L2 / L3 / L4 已替换为正式包（read_counts / ingest_counts /
-#       alert_counts / space_moran / ineq_counts）；L5–L6 仍为薄实现，后续逐月替换。
+# 说明：L0–L5 已替换为正式包（read_counts / ingest_counts / alert_counts /
+#       space_moran / ineq_counts / epiReport 图表与装配）；L6 仍为薄实现。
 # =============================================================
 
 # ---- 载入正式 epi-core 包 ----
@@ -29,6 +29,8 @@ source(file.path(root, "bootstrap_space.R"), encoding = "UTF-8")
 space_mode <- epi_bootstrap_space(file.path(root, "epi-space"))
 source(file.path(root, "bootstrap_ineq.R"), encoding = "UTF-8")
 ineq_mode <- epi_bootstrap_ineq(file.path(root, "epi-ineq"))
+source(file.path(root, "bootstrap_report.R"), encoding = "UTF-8")
+report_mode <- epi_bootstrap_report(file.path(root, "epi-report"))
 
 args     <- commandArgs(trailingOnly = TRUE)
 out_env  <- Sys.getenv("EPISTACK_OUT_DIR", unset = "")
@@ -179,107 +181,28 @@ saveRDS(list(CI = CI, cp = cp, cy = cy, ratio = rate_ratio, ineq = ineq_res),
 mark_stage("L4 epi-ineq", sprintf("集中指数 CI = %.3f；低/高 SES 地区报告率比 = %.2f（SII %.1f，Gini %.3f，%s）",
                                   CI, rate_ratio, ineq_res$core$SII, ineq_res$gini, ineq_mode))
 
-# ---------------- L5 · 综合 HTML 报告（内联 SVG） ----------------
-svg_series <- function(d, b) {
-  Wd <- 860; H <- 240; L <- 52; R <- 16; T <- 24; B <- 32
-  agg <- aggregate(count ~ date, data = d, sum)
-  agg <- agg[order(agg$date), ]
-  n <- nrow(agg); if (n < 2L) return("")
-  upper <- sapply(agg$date, function(dt) {
-    pp <- period_of(as.Date(dt))
-    mean(vapply(wrap_p((pp - 1L):(pp + 1L)),
-                function(w) sum(b$upper[b$period == w], na.rm = TRUE), numeric(1)))
-  })
-  ymax <- max(c(agg$count, upper), na.rm = TRUE) * 1.15
-  X <- function(i) L + (i - 1L) * (Wd - L - R) / (n - 1L)
-  Y <- function(v) H - B - pmin(v, ymax) / ymax * (H - T - B)
-  poly <- paste0(paste(sprintf("%.1f,%.1f", X(seq_len(n)), Y(upper)), collapse = " "), " ",
-                 paste(sprintf("%.1f,%.1f", X(rev(seq_len(n))), Y(rep(0, n))), collapse = " "))
-  grid <- character(0)
-  for (g in seq(0, 1, by = 0.25)) {
-    yy <- H - B - g * (H - T - B)
-    grid <- c(grid, sprintf('<line x1="%.0f" y1="%.1f" x2="%.0f" y2="%.1f" stroke="#e8edf2"/>', L, yy, Wd - R, yy),
-              sprintf('<text x="%.0f" y="%.1f" font-size="11" fill="#8a97a5" text-anchor="end">%.0f</text>', L - 8, yy + 4, g * ymax))
-  }
-  sprintf(paste0('<svg viewBox="0 0 %d %d" width="100%%" height="%d" style="background:#fff;border:1px solid #e3e9f0;border-radius:10px">',
-                 '%s<polygon points="%s" fill="#dce9f7" fill-opacity="0.8"/>',
-                 '<polyline points="%s" fill="none" stroke="#2c6fbb" stroke-width="2"/>',
-                 '<text x="%d" y="%d" font-size="11" fill="#8a97a5">%s</text>',
-                 '<text x="%d" y="%d" font-size="11" fill="#8a97a5" text-anchor="end">%s</text></svg>'),
-          Wd, H, H, paste(grid, collapse = ""), poly,
-          paste(sprintf("%.1f,%.1f", X(seq_len(n)), Y(agg$count)), collapse = " "),
-          L, H - 9, esc(format(min(agg$date), "%Y-%m-%d")),
-          Wd - R, H - 9, esc(format(max(agg$date), "%Y-%m-%d")))
-}
+# ---------------- L5 · 综合 HTML 报告（epiReport 图表与装配） ----------------
+# 合计时序与基线带：业务聚合留在切片，绘图交给 epiReport::svg_line
+agg <- aggregate(count ~ date, data = cur, sum)
+agg <- agg[order(agg$date), ]
+upper <- sapply(agg$date, function(dt) {
+  pp <- period_of(as.Date(dt))
+  mean(vapply(wrap_p((pp - 1L):(pp + 1L)),
+              function(w) sum(band$upper[band$period == w], na.rm = TRUE), numeric(1)))
+})
+svg_ts <- svg_line(format(agg$date, "%Y-%m-%d"), agg$count, upper = upper)
 
-svg_grid <- function(tot, geo) {
-  cols <- grDevices::colorRampPalette(c("#E6F1FB", "#185FA5"))(24)
-  rr <- tot$rate / max(tot$rate)
-  idx <- pmax(1L, pmin(24L, ceiling(rr * 24L)))
-  cw <- 190L; ch <- 62L; gap <- 8L
-  nr <- max(geo$row); nc <- max(geo$col)
-  H <- 22L + nr * (ch + gap) + 26L
-  s <- sprintf('<svg viewBox="0 0 860 %d" width="100%%" height="%d" style="background:#fff;border:1px solid #e3e9f0;border-radius:10px">', H, H)
-  for (i in seq_len(nrow(geo))) {
-    xx <- 40L + (geo$col[i] - 1L) * (cw + gap)
-    yy <- 22L + (geo$row[i] - 1L) * (ch + gap)
-    j <- match(geo$region[i], tot$region)
-    s <- paste0(s,
-      sprintf('<rect x="%d" y="%d" width="%d" height="%d" rx="8" fill="%s" stroke="#185FA5" stroke-width="0.5"/>',
-              xx, yy, cw, ch, cols[idx[j]]),
-      sprintf('<text x="%d" y="%d" font-size="13" font-weight="600" fill="#0c447c">%s</text>',
-              xx + 12L, yy + 24L, esc(geo$region[i])),
-      sprintf('<text x="%d" y="%d" font-size="12" fill="#185fa5">%.2f / 万人</text>',
-              xx + 12L, yy + 45L, tot$rate[j]))
-  }
-  paste0(s, sprintf('<text x="40" y="%d" font-size="11" fill="#8a97a5">%d×%d 县级格网 · rook 邻接 · 颜色越深报告率越高</text></svg>',
-                    H - 8L, nr, nc))
-}
+# 地区报告率格网（按格网地区顺序对齐）与集中曲线
+tot_o <- tot[match(geo$region, tot$region), ]
+svg_grid_plot <- svg_grid(geo$region, geo$row, geo$col, tot_o$rate,
+                          fmt = "%.2f / 万人",
+                          caption = sprintf("%d×%d 县级格网 · rook 邻接 · 颜色越深报告率越高",
+                                            max(geo$row), max(geo$col)))
 
-svg_lorenz <- function(cp, cy) {
-  S <- 220; L <- 46; T <- 18
-  X <- function(v) L + v * S; Y <- function(v) T + (1 - v) * S
-  pts <- paste(sprintf("%.1f,%.1f", X(cp), Y(cy)), collapse = " ")
-  sprintf(paste0('<svg viewBox="0 0 300 270" width="300" height="270" style="background:#fff;border:1px solid #e3e9f0;border-radius:10px">',
-                 '<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" stroke="#c9d6e4" stroke-dasharray="5 4" stroke-width="1.5"/>',
-                 '<polyline points="%s" fill="none" stroke="#0f6e56" stroke-width="2.5"/>',
-                 '%s',
-                 '<text x="%d" y="%d" font-size="11" fill="#8a97a5">累计人口份额 →</text>',
-                 '<text x="%d" y="%d" font-size="11" fill="#8a97a5">累计病例份额</text></svg>'),
-          X(0), Y(0), X(1), Y(1), pts,
-          paste(sprintf('<circle cx="%.1f" cy="%.1f" r="3.5" fill="#0f6e56"/>', X(cp), Y(cy)), collapse = ""),
-          L, T + S + 22, 12, T + 8)
-}
-
-css <- paste0(
-'*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#243447;',
-'font-family:"Microsoft YaHei","PingFang SC",-apple-system,Segoe UI,sans-serif;line-height:1.6}',
-'.wrap{max-width:960px;margin:0 auto;padding:26px 20px 56px}',
-'header{background:linear-gradient(120deg,#1f4e88,#2c7bc9);color:#fff;border-radius:14px;padding:24px 28px;margin-bottom:18px}',
-'header h1{margin:0 0 6px;font-size:24px}header p{margin:2px 0;opacity:.9;font-size:13px}',
-'.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}',
-'.kpi{background:#fff;border:1px solid #e3e9f0;border-radius:12px;padding:14px 16px}',
-'.kpi .v{font-size:22px;font-weight:700;color:#1f4e88}.kpi .l{font-size:12px;color:#718096}',
-'.kpi.g .v{color:#2e9e6b}.kpi.o .v{color:#e67e22}',
-'.card{background:#fff;border:1px solid #e3e9f0;border-radius:12px;padding:16px 20px;margin-bottom:16px}',
-'.card h2{font-size:16px;margin:0 0 12px}.card h3{font-size:14px;margin:16px 0 8px}',
-'.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 6px}',
-'.st{background:#e8f1fc;border-radius:8px;padding:8px 4px;text-align:center;font-size:11px;color:#1f4e88}',
-'.st b{display:block;font-size:12px;margin-bottom:2px}',
-'table{width:100%;border-collapse:collapse;font-size:12px}',
-'th,td{padding:7px 9px;border-bottom:1px solid #edf1f6;text-align:left}',
-'th{background:#f7f9fc;color:#5a6a7e;font-weight:600}',
-'.two{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}',
-'.note{font-size:12px;color:#5a6a7e;margin:0}',
-'footer{font-size:11px;color:#8a97a5;text-align:center;margin-top:24px}',
-'@media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}}')
-
-stage_cards <- paste(vapply(stage_log, function(s)
-  sprintf('<div class="st"><b>%s</b>%s</div>', esc(s$name), esc(sub("；.*$", "", s$detail))),
-  character(1)), collapse = "")
-
-qc_rows <- paste(sprintf('<tr><td>%s</td><td>%d</td><td>%s</td></tr>',
-                         esc(qc$检查项), qc$检出, esc(qc$处理)), collapse = "")
+stage_cards <- report_stages(stage_log)
+qc_df <- qc
+qc_df$检出 <- as.character(qc_df$检出)
+qc_rows <- report_table(qc_df, c("检查项", "检出", "处理"))
 alert_rows <- if (nrow(alerts)) {
   a <- head(alerts, 12L)
   paste(sprintf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%.1f</td><td>%s</td><td>%s</td></tr>',
@@ -291,46 +214,42 @@ metric_rows <- paste0(
   sprintf('<tr><td>全局 Moran\'s I（最新年报告率）</td><td>%.3f</td><td>置换检验 p = %.3f（999 次）</td></tr>', I_obs, p_val),
   sprintf('<tr><td>低/高 SES 报告率比</td><td>%.2f</td><td>人口标化后</td></tr>', rate_ratio))
 
-body <- sprintf(paste0(
-'<header><h1>EpiStack 端到端综合分析报告</h1>',
-'<p>L0 → L6 全链路演示 · 生成时间 %s</p>',
-'<p>合成示例数据（固定种子 %d） · 原始面板只读 · 全程本地计算</p></header>',
-'<div class="kpis">',
-'<div class="kpi"><div class="v">%d</div><div class="l">契约表记录</div></div>',
-'<div class="kpi o"><div class="v">%d</div><div class="l">质控剔除行</div></div>',
-'<div class="kpi o"><div class="v">%d</div><div class="l">异常信号</div></div>',
-'<div class="kpi g"><div class="v">%.3f</div><div class="l">集中指数 CI</div></div>',
-'</div>',
-'<section class="card"><h2>流水线执行状态</h2><div class="flow">%s</div>',
-'<p class="note">各层均为实际计算：质控、季节性基线带、Moran\'s I 置换检验、集中指数、报告与可复现清单。</p></section>',
-'<section class="card"><h2>L1 · 数据质控</h2><table><thead><tr><th>检查项</th><th>检出</th><th>处理</th></tr></thead><tbody>%s</tbody></table></section>',
-'<section class="card"><h2>L2 · 监测预警：合计时序与季节性基线带</h2>%s',
-'<p class="note">蓝色为报告数，浅蓝带为历史同期 ±1 期的单侧 95%% 基线带上界。</p></section>',
-'<section class="card"><h2>L3 / L4 · 空间格局与健康不平等</h2><div class="two"><div>',
-'<h3>地区报告率格网</h3>%s</div><div><h3>集中曲线</h3>%s',
-'<p class="note">虚线为完全平等线；实线在上方表示疾病负担更集中于低 SES 地区。</p></div></div>',
-'<h3>关键指标</h3><table><thead><tr><th>指标</th><th>数值</th><th>解读</th></tr></thead><tbody>%s</tbody></table></section>',
-'<section class="card"><h2>L2 · 异常信号清单（前 12 条）</h2><table>',
-'<thead><tr><th>日期</th><th>地区</th><th>报告数</th><th>基线上界</th><th>连续超限</th><th>级别</th></tr></thead><tbody>%s</tbody></table></section>',
-'<section class="card"><h2>方法与边界</h2><p class="note">',
-'基线带：历史年份同一周期及相邻 ±1 期计数在 log(count+0.5) 尺度求均值与标准差，回推单侧 %.3fσ 上界。',
-'预警分级：超限 1 期关注，连续 ≥2 期或超 1.5 倍预警，连续 ≥3 期或超 2 倍告警。',
-'空间：4×4 县级格网 rook 邻接、行标准化，epiSpace 全局 Moran\'s I + 999 次置换检验。',
-'不平等：按 SES 升序、人口加权的集中指数 CI = 1 − 2×集中曲线下面积。',
-'本报告为示例演示，阈值与口径需按病种和当地报告制度校准，<b>不可直接作为公共卫生决策依据</b>。</p></section>',
-'<footer>EpiStack · L0 由 epiCore 提供、L1 由 epiIngest 提供、L2 由 epiAlert 提供、L3 由 epiSpace 提供 · 单文件离线报告 · L6 manifest 见同目录 run_manifest.json</footer>'),
- esc(format(Sys.time(), "%Y-%m-%d %H:%M")), SEED,
- nrow(contract), n_drop, nrow(alerts), CI,
- stage_cards, qc_rows, svg_series(cur, band), svg_grid(tot, geo), svg_lorenz(cp, cy),
- metric_rows, alert_rows, K_SIGMA)
+kpis <- report_kpi(list(
+  rec  = list(value = nrow(contract), label = "契约表记录"),
+  drop = list(value = n_drop,         label = "质控剔除行", tone = "o"),
+  sig  = list(value = nrow(alerts),   label = "异常信号",   tone = "o"),
+  ci   = list(value = sprintf("%.3f", CI), label = "集中指数 CI", tone = "g")))
 
-html <- paste0('<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">',
-               '<meta name="viewport" content="width=device-width,initial-scale=1">',
-               '<title>EpiStack 端到端综合分析报告</title><style>', css, '</style></head><body><div class="wrap">',
-               body, '</div></body></html>')
-con <- file(out_html, open = "wt", encoding = "UTF-8")
-writeLines(enc2utf8(html), con, useBytes = TRUE)
-close(con)
+cards <- c(
+  report_card("流水线执行状态", stage_cards,
+              "各层均为实际计算：质控、季节性基线带、Moran's I 置换检验、集中指数、报告与可复现清单。"),
+  report_card("L1 · 数据质控", paste0('<table>', qc_rows, '</table>')),
+  report_card("L2 · 监测预警：合计时序与季节性基线带", svg_ts,
+              "蓝色为报告数，浅蓝带为历史同期 ±1 期的单侧 95% 基线带上界。"),
+  report_card("L3 / L4 · 空间格局与健康不平等",
+              paste0('<div class="two"><div><h3>地区报告率格网</h3>', svg_grid_plot,
+                     '</div><div><h3>集中曲线</h3>', svg_lorenz(cp, cy),
+                     '<p class="note">虚线为完全平等线；实线在上方表示疾病负担更集中于低 SES 地区。</p></div></div>',
+                     '<h3>关键指标</h3><table><thead><tr><th>指标</th><th>数值</th><th>解读</th></tr></thead><tbody>',
+                     metric_rows, '</tbody></table>')),
+  report_card("L2 · 异常信号清单（前 12 条）",
+              paste0('<table><thead><tr><th>日期</th><th>地区</th><th>报告数</th><th>基线上界</th><th>连续超限</th><th>级别</th></tr></thead><tbody>',
+                     alert_rows, '</tbody></table>')),
+  report_card("方法与边界",
+              paste0('<p class="note">',
+                     sprintf('基线带：历史年份同一周期及相邻 ±1 期计数在 log(count+0.5) 尺度求均值与标准差，回推单侧 %.3fσ 上界。', K_SIGMA),
+                     '预警分级：超限 1 期关注，连续 ≥2 期或超 1.5 倍预警，连续 ≥3 期或超 2 倍告警。',
+                     '空间：4×4 县级格网 rook 邻接、行标准化，epiSpace 全局 Moran\'s I + 999 次置换检验。',
+                     '不平等：按 SES 升序、人口加权的集中指数 CI = 1 − 2×集中曲线下面积。',
+                     '本报告为示例演示，阈值与口径需按病种和当地报告制度校准，<b>不可直接作为公共卫生决策依据</b>。</p>')))
+
+report_page("EpiStack 端到端综合分析报告",
+            subtitle = c(
+              sprintf("L0 → L6 全链路演示 · 生成时间 %s", format(Sys.time(), "%Y-%m-%d %H:%M")),
+              sprintf("合成示例数据（固定种子 %d） · 原始面板只读 · 全程本地计算", SEED)),
+            kpis = kpis, cards = cards,
+            footer = "EpiStack · L0 由 epiCore 提供、L1 由 epiIngest 提供、L2 由 epiAlert 提供、L3 由 epiSpace 提供 · 单文件离线报告 · L6 manifest 见同目录 run_manifest.json",
+            file = out_html, theme = "default")
 mark_stage("L5 epi-report", sprintf("单文件综合报告输出：%s（%d 字节）", basename(out_html), file.info(out_html)$size))
 
 # ---------------- L6 · 可复现 manifest ----------------
