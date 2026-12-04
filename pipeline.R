@@ -76,6 +76,7 @@ site_dir <- flow_site(
     "robust-report.html"   = file.path(out_root, "robust_l35", "稳健性体检报告.html"),
     "report-capability.html" = file.path(out_root, "report_l5", "能力演示报告.html"),
     "report-flow.html"     = file.path(out_root, "flow_l6", "流水线演示.html"),
+    "pilot.html"           = file.path(out_root, "pilot_v1", "全层集成试点报告.html"),
     "dashboard.html"       = file.path(out_root, "report_l5", "看板.html"),
     "demo-report.html"     = file.path(out_root, "panel_demo", "面板分析报告_模拟.html"),
     "kanban.html"          = file.path(root, "项目进展看板.html"),
@@ -84,10 +85,10 @@ site_dir <- flow_site(
   cards = data.frame(
     href = c("report.html", "alert-report.html", "space-report.html",
              "ineq-report.html", "robust-report.html", "report-capability.html",
-             "report-flow.html", "demo-report.html", "kanban.html"),
+             "report-flow.html", "pilot.html", "demo-report.html", "kanban.html"),
     title = c("端到端演示报告", "预警单（回溯）", "空间分析单",
               "不平等分析单", "稳健性体检报告", "报告层能力演示",
-              "编排层能力演示", "模拟面板演示报告", "交付看板"),
+              "编排层能力演示", "v1.0 全层集成试点", "模拟面板演示报告", "交付看板"),
     desc = c("合成数据 · 六层链路 · 单文件离线 HTML",
              "31 地区月报 · 季节性基线带 · 注入暴发命中",
              "4×4 合成格网 · 全局 Moran · LISA 热点",
@@ -95,6 +96,7 @@ site_dir <- flow_site(
              "6×6 合成格网 · MAUP / 权重 / Conley SE / 多重比较",
              "四类内联 SVG · 单文件装配 · 无 JS 看板 · 脱敏",
              "指纹缓存 · 增量重跑 · 统一 manifest",
+             "36 街道 × 24 月 × 2 病种 · L1→L5 一条链路",
              "31 地区面板 · 预警 / 空间 / 不平等 · 纯合成",
              "各层任务、版本里程碑与更新记录"),
     stringsAsFactors = FALSE

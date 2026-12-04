@@ -35,7 +35,7 @@ flow_run_all(plan, ids = "vertical_slice")     # 只重跑一条流水线
 flow_run_all(plan, force = TRUE)               # 忽略缓存全量重跑
 ```
 
-也可以不用主仓计划，直接编排自己的阶段：
+也可以不用本仓库计划，直接编排自己的阶段：
 
 ```r
 plan <- list(
@@ -62,7 +62,7 @@ res <- flow_run_all(plan, out_dir = "out")
 | `flow_summary()` | 阶段结果计数与总耗时 |
 | `flow_manifest()` / `flow_manifest_write()` | 统一可复现清单 |
 | `flow_site()` | 静态报告站（卡片 + 状态表 + 隐私声明，无 JS） |
-| `flow_check()` | golden 冒烟测试钩子（读 n_pass / n_fail） |
+| `flow_check()` | 端到端冒烟测试钩子（读 n_pass / n_fail） |
 | `flow_example()` | 自包含三轮演示：ran → cached → 改输入重跑 |
 
 ## 缓存语义
@@ -79,12 +79,12 @@ res <- flow_run_all(plan, out_dir = "out")
 「数据行」，正好匹配月度批处理的节奏；`state.json` 保存上次指纹，
 可以安全地删除后全量重建。
 
-## 与主仓 pipeline.R 的关系
+## 与本仓库 pipeline.R 的关系
 
-`pipeline.R` 只是把计划交给 `flow_run_all()` 的薄封装，外加主仓特有的
+`pipeline.R` 是编排入口：把计划交给 `flow_run_all()`，外加仓库根目录特有的
 站点卡片清单；编排语义全部在本包。计划文件的唯一约定是定义
 `EPI_STACK_PLAN` 列表（`pipelines` 必填，元素含 `id` / `script` /
-`outputs`），层级与产物契约不因换实现而变化。
+`outputs`），层级与产物契约不因实现调整而变化。
 
 ## 单元测试
 

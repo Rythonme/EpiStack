@@ -2,6 +2,21 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v1.0.0 — 2026-12-04
+
+### 全层集成 · 模拟数据试点（pilot_v1）
+
+- 新增 `pilot_sim/run_pilot.R`：确定性生成「样本市」合成监测数据（36 街道 × 24 月 × 2 病种，固定种子 20261204），注入 SES 梯度、冬季季节峰、低 SES 角落空间聚集、末期暴发与五类脏记录，一条链路跑通 L1 接入质控 → L2 回溯预警 → L3 空间热点 → L3.5 稳健性体检 → L4 健康不平等 → L5 集成报告与看板。
+- 试点结论与注入完全对上：质控剔除 14 行；回溯评估 864 期、信号 55 条、暴发命中 12 条；全局 Moran I = +0.70（p = 0.001）、LISA 热点 4 个且与注入角落同位；CI = -0.338、低/高 SES 率比 3.18——空间聚集与不平等方向均可由注入参数解释。
+- 产物：《全层集成试点报告》（epiReport 单文件装配，含趋势带、排名、格网、集中曲线与稳健性结论）、《试点看板》、`pilot_metrics.json` 指标快照与合成原始表；报告站新增「v1.0 全层集成试点」卡片。
+- 编排验证：`Rscript pipeline.R --check` 10 阶段全跑通、37 项端到端基线断言逐项不变；二次运行 10 cached / 0 ran；产物与 manifest 无本机路径泄漏。
+
+### 八包统一 1.0.0
+
+- `epiCore` / `epiIngest` / `epiAlert` / `epiSpace` / `epiRobust` / `epiIneq` / `epiReport` / `epiFlow` 全部升版 `1.0.0` 并随本次 Release 发布源码 tarball；八包 `R CMD check` 全部 0 ERROR / 0 NOTE（仅保留既有的中文文案 WARNING）。
+- `epiIngest` 错误提示中的 epiCore 安装 URL 同步指向 `v1.0.0/epiCore_1.0.0.tar.gz`（原先遗留 v0.1.1 旧链接）。
+- README 安装段改为 v1.0.0 一次装齐的写法；契约版本保持 `0.1.0` 不变（契约字段未动，包版本与契约版本相互独立）。
+
 ## v0.8.0 — 2026-12-04
 
 ### epiFlow 0.1.0（L6 编排 / 缓存 / 可复现清单）
@@ -10,18 +25,18 @@
 - 输入指纹缓存：`flow_fingerprint()` 对「阶段脚本 + inputs + shared_inputs」取 MD5；`flow_run()` / `flow_run_all()` 在指纹未变且产物齐全时整段跳过（skip-if-unchanged），状态机 ran / cached / skipped_missing_data / failed / incomplete。
 - 增量重跑配套：`flow_changes()` 试运行预告谁会重跑、`flow_summary()` 状态计数、`flow_state_read/write()` 维护 `state.json`、`ids=` 按流水线 id 定向重跑、`force=` 全量重跑。
 - 统一可复现清单 `flow_manifest()` / `flow_manifest_write()`：计划版本、契约版本、R 版本、层级快照、各阶段状态与冒烟结果，只记相对路径。
-- 静态报告站 `flow_site()`：卡片 + 执行状态表 + 隐私声明，CSS-only 无 JavaScript；`flow_check()` 承接 golden 冒烟测试钩子（注入 `EPISTACK_PROJECT_ROOT` 与 `EPISTACK_SMOKE_NOQUIT`，读取 n_pass / n_fail 后恢复环境变量）。
+- 静态报告站 `flow_site()`：卡片 + 执行状态表 + 隐私声明，CSS-only 无 JavaScript；`flow_check()` 承接端到端冒烟测试钩子（注入 `EPISTACK_PROJECT_ROOT` 与 `EPISTACK_SMOKE_NOQUIT`，读取 n_pass / n_fail 后恢复环境变量）。
 - 自包含示例 `flow_example()`：三轮演示 ran → cached → 改输入重跑，不依赖主仓。
 - 13 个导出、11 篇中文 Rd、57 项单测；`R CMD check` 0 ERROR / 0 NOTE。
 - 执行前注入 `EPISTACK_PROJECT_ROOT` / `EPISTACK_OUT_DIR`，执行后恢复原值；Windows 下经 `do.call(Sys.setenv, ...)` 命名传参，已实测中文路径。
 
 ### 主仓切换
 
-- `pipeline.R` 从 255 行薄实现重写为 epiFlow 调用的薄封装：编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部移入包内，CLI 参数（`--all / --check / --force / --list / --out`）与输出格式不变。
+- `pipeline.R` 重写为 epiFlow 调用的入口脚本：编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部移入包内，CLI 参数（`--all / --check / --force / --list / --out`）与输出格式不变。
 - `R/pipeline_plan.R`：L6 `current_impl` 改 `formal`、`impl` 指向 `epi-flow/R/*.R`；新增 `flow_l6` 演示流水线；`shared_inputs` 登记 `bootstrap_flow.R` 与 epiFlow 源文件。
 - 新增 `flow_demo/run_flow.R`：三阶段迷你流水线连跑三轮演示缓存语义，并用 epiReport 装配单文件《流水线演示》；站点新增「编排层能力演示」卡片。
 - 新增 `bootstrap_flow.R` 加载引导；`epi_json.R` 的 JSON 子集实现随之收编为包内 `.flow_json_*`（含截断/损坏 JSON 的边界保护与未闭合字符串报错，主仓原实现遇损坏输入会死循环，此修复只进包不影响既有行为）。
-- 验证：`Rscript pipeline.R --check` 9 阶段全跑通、golden 37 项全过；二次运行 9 cached / 0 ran；epiFlow 单测 57 项全过。
+- 验证：`Rscript pipeline.R --check` 9 阶段全跑通、37 项端到端基线断言全过；二次运行 9 cached / 0 ran；epiFlow 单测 57 项全过。
 
 ### 其他
 
@@ -35,7 +50,7 @@
 - CSS 主题 `report_css()`（default / compact 两套）、装配原语 `report_table()` / `report_kpi()` / `report_stages()` / `report_card()`、一站式 `report_page()`（含 banner 警示条位）与静态站索引 `report_site()`。
 - 汇编 `report_bundle()` / `report_bundle_page()`；无 JS 交互看板 `report_dashboard()`（`<details>` 展开）；分享前脱敏 `report_redact()`。
 - `report_example()` 确定性合成示例与 `report_methods()` 方法速查表；18 个导出、19 篇中文 Rd、50 项单测。
-- 两处切片 L5 改用本包：`vertical_slice/run_e2e.R` 与 `case_panel/run_panel.R` 删除手写 SVG/CSS/装配，图表、主题与页面装配由 epiReport 提供，业务文案与数据聚合留在切片；golden 37 项数值与 HTML 关键断言逐项不变。
+- 两处端到端示例 L5 改用本包：`vertical_slice/run_e2e.R` 与 `case_panel/run_panel.R` 删除手写 SVG/CSS/装配，图表、主题与页面装配由 epiReport 提供，业务文案与数据聚合留在示例脚本内；37 项端到端基线数值与 HTML 关键断言逐项不变。
 - 新增 `report_demo/run_report.R` 独立演示（能力报告 / 看板 / 脱敏三件产物）与 `report_l5` 编排阶段。
 
 ### 其他
@@ -80,7 +95,7 @@
 
 **主仓**
 
-- L4 从薄实现改为 `epiIneq`；`vertical_slice/run_e2e.R` 与 `case_panel/run_panel.R` 用 `ineq_counts()` 取代手写 CI 与率比，在各自分组口径（cut = 0.5 / median）下与旧实现逐位一致，golden 37 项未改。
+- L4 由正式包承担：`epiIneq`；`vertical_slice/run_e2e.R` 与 `case_panel/run_panel.R` 用 `ineq_counts()` 取代手写 CI 与率比，在各自分组口径（cut = 0.5 / median）下与旧实现逐位一致，37 项端到端基线断言未改。
 - 新增 `ineq_demo/run_ineq.R` 与 `ineq_l4` 编排阶段：4×4 合成格网注入弱势高负担，CI / SII 均为负且率比 > 1，曲线与 CI 自洽。
 - CI 增加 epiIneq 的 build / check / 单测；站点新增不平等分析单入口。
 
@@ -88,7 +103,7 @@
 
 统一示例数据的病种代码为 `DEMO`，并重新发布受影响的两个包。
 
-- 源码、测试、文档与合成输入中的示例病种代码统一为 `DEMO`；契约字段、校验规则与数值结果不变，golden 37 项全过。
+- 源码、测试、文档与合成输入中的示例病种代码统一为 `DEMO`；契约字段、校验规则与数值结果不变，37 项端到端基线断言全过。
 - `epiCore` 升至 0.1.1、`epiIngest` 升至 0.2.1，Release 分别位于 `v0.1.2` 与 `v0.2.1`；旧 tarball 资产已移除，安装链接同步更新。
 - 站点隐私扫描改为拦截真实/私有数据文件名，不再按病种名匹配（否则会误伤 `demo-report.html`）。
 
@@ -107,7 +122,7 @@
 
 **主仓**
 
-- L3 从薄实现改为 `epiSpace`；`vertical_slice/run_e2e.R` 用 `space_moran()` 取代手写 Moran，Moran's I 与 p 值与旧实现逐项一致，golden 37 项未改。
+- L3 由正式包承担：`epiSpace`；`vertical_slice/run_e2e.R` 用 `space_moran()` 取代手写 Moran，Moran's I 与 p 值与旧实现逐项一致，37 项端到端基线断言未改。
 - 新增 `space_demo/run_space.R` 与 `space_l3` 编排阶段：4×4 合成格网注入角落聚集，热点识别命中且全部落在注入区域。
 - CI 增加 epiSpace 的 build / check / 单测；站点新增空间分析单入口。
 
@@ -129,7 +144,7 @@
 
 **主仓**
 
-- L2 从薄实现改为 `epiAlert`；`vertical_slice/run_e2e.R` 改用 `alert_counts()`，基线、上界、连续期数与级别与旧实现逐行一致，golden 基线未改。
+- L2 由正式包承担：`epiAlert`；`vertical_slice/run_e2e.R` 改用 `alert_counts()`，基线、上界、连续期数与级别与旧实现逐行一致，端到端基线未改。
 - 新增 `alert_demo/run_alert.R` 与 `alert_l2` 编排阶段：注入 3 期暴发，回溯与当期各评估一遍，产物进站点。
 
 ## v0.2.0 — 2026-11-13
@@ -157,7 +172,7 @@
 
 **主仓**
 
-- L1 从薄实现改为 `epiIngest`；`vertical_slice/run_e2e.R` 改用 `ingest_counts()`，契约与邻接结果不变。
+- L1 由正式包承担：`epiIngest`；`vertical_slice/run_e2e.R` 改用 `ingest_counts()`，契约与邻接结果不变。
 - 新增演示阶段 `ingest_demo/`：合成数据 → 读取画像 → 质控单 → 契约比对 → 血缘。
 - `bootstrap_ingest.R` 优先使用已安装的包，装不上回退源码加载。
 

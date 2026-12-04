@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v0.8.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v1.0.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -37,59 +37,12 @@ W
 ## Install
 
 ```r
-# L0 contract and readers
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.1.2/epiCore_0.1.1.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L1 multi-source ingestion and QC
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.2.1/epiIngest_0.2.1.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L2 seasonal baselines and alert grading
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.3.0/epiAlert_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L3 spatial autocorrelation and hotspots
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.4.0/epiSpace_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L3.5 spatial robustness audit
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.6.0/epiRobust_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L4 concentration index / SII / decomposition / accessibility
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.5.0/epiIneq_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L4 concentration index / SII / decomposition / access
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.5.0/epiIneq_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L5 single-file reports and board
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.7.0/epiReport_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L6 orchestration and reproducible manifest
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.8.0/epiFlow_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
+# v1.0.0: install all eight layers in one loop (or one by one)
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.0.0"
+for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
+              "epiRobust", "epiIneq", "epiReport", "epiFlow"))
+  install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
+                   repos = NULL, type = "source")
 
 library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow)
 ```
@@ -102,13 +55,14 @@ Plain R, no compiler or Rtools needed. For the development version see [epi-core
 git clone https://github.com/Rythonme/EpiStack.git
 cd EpiStack
 
-Rscript pipeline.R --check     # run the full chain and verify results
+Rscript pipeline.R --check     # run the full chain and verify results (incl. the v1.0 integrated pilot)
 Rscript pipeline.R --list      # show the layer plan only
 ```
 
 Results land in `pipeline_out/`:
 
 - `site/index.html` — report site, open in any browser
+- `pilot_v1/全层集成试点报告.html` — the v1.0 integrated pilot: a synthetic panel of 36 districts × 24 months × 2 diseases flowing through L1 QC → L2 retrospective alerts → L3 hotspots → L3.5 robustness audit → L4 inequity → L5 integrated report
 - `pipeline_manifest.json` — what ran, how long it took, contract version
 - `<stage>/` — layer reports, alert CSV, stage caches
 
@@ -116,6 +70,7 @@ Run one chain on its own (from the repository root):
 
 ```bash
 Rscript vertical_slice/run_e2e.R      # six-layer example, synthetic data
+Rscript pilot_sim/run_pilot.R         # v1.0 integrated pilot, synthetic data
 Rscript alert_demo/run_alert.R        # alerting demo: baseline → grading → retrospective scan
 Rscript space_demo/run_space.R        # spatial demo: Moran → LISA → hotspots
 Rscript case_panel/run_panel.R        # panel example, built-in synthetic data
@@ -295,12 +250,12 @@ flow_changes(plan, out_dir = "pipeline_out")           # dry run: what would rer
 
 flow_manifest(res, plan)             # unified manifest with plan/contract versions
 flow_site("pipeline_out/site", files = files, cards = cards, results = res)
-flow_check("tests/smoke_e2e.R")      # golden smoke-test hook
+flow_check("tests/smoke_e2e.R")      # end-to-end smoke-test hook
 ```
 
 Each stage fingerprints its own script plus shared inputs with MD5; if the
 fingerprint is unchanged and outputs exist, the stage is skipped entirely
-(targets-style skip-if-unchanged). Pure base R — incremental reruns work offline.
+(the same skip-if-unchanged semantics as mainstream pipeline tools). Pure base R — incremental reruns work offline.
 
 ## Data and privacy
 
@@ -330,7 +285,7 @@ EpiStack/
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
-├── pipeline.R                 # orchestration entry point (thin wrapper; semantics live in epi-flow/)
+├── pipeline.R                 # orchestration entry point
 └── tests/                     # end-to-end self-checks and baselines
 ```
 

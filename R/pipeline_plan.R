@@ -137,6 +137,16 @@ EPI_STACK_PLAN <- list(
       report = "流水线演示.html"
     ),
     list(
+      id = "pilot_v1", label = "v1.0 试点：模拟数据全层集成（L1→L5 一条链路）",
+      script = "pilot_sim/run_pilot.R",
+      layers = c("L1", "L2", "L3", "L3.5", "L4", "L5"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("pilot_sim/run_pilot.R"),
+      outputs = c("pilot_raw.csv", "全层集成试点报告.html", "试点看板.html",
+                  "pilot_metrics.json"),
+      report = "全层集成试点报告.html"
+    ),
+    list(
       id = "panel_demo", label = "模拟面板端到端演示（默认）",
       script = "case_panel/run_panel.R",
       layers = c("L0", "L1", "L2", "L3", "L4", "L5", "L6"),

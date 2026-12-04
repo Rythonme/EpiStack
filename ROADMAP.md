@@ -1,6 +1,6 @@
 # 路线图
 
-EpiStack 按层交付：每个月把一层从薄实现换成独立 R 包，层间的契约不变。已经发布的版本可以单独安装使用，正在开发的层不影响现有链路。
+EpiStack 按层交付：每层都是一个独立 R 包，层间的契约不变。已经发布的版本可以单独安装使用，整条链路也可以一起跑。
 
 ## 当前状态
 
@@ -12,10 +12,16 @@ EpiStack 按层交付：每个月把一层从薄实现换成独立 R 包，层�
 | L3 | `epiSpace` | 已发布 | Moran / LISA / 热点、BYM2 模板 | [`v0.4.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.4.0) |
 | L3.5 | `epiRobust` | 已发布 | MAUP、邻接敏感性、Conley HAC SE、多重比较校正、体检报告 | [`v0.6.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.6.0) |
 | L4 | `epiIneq` | 已发布 | 集中指数 / SII / 分解、可达性 | [`v0.5.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.5.0) |
-| L5 | `epiReport` | 已发布 | 内联 SVG 图表、单文件报告装配、脱敏、无 JS 看板 | [`v0.7.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.7.0) |
-| L6 | `epiFlow` | 已发布 | 声明式编排、输入指纹缓存与增量重跑、统一 manifest、报告站 | [`v0.8.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.8.0) |
+| L5 | `epiReport` | 已发布 | 内联 SVG 图表、单文件报告装配、脱敏、无 JS 看板 | [`v0.7.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.7.0) · [v1.0.0](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) |
+| L6 | `epiFlow` | 已发布 | 声明式编排、输入指纹缓存与增量重跑、统一 manifest、报告站 | [`v0.8.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.8.0) · [v1.0.0](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) |
 
-L6 已由正式包 `epiFlow` 承担：`pipeline.R` 只是把计划交给 `flow_run_all()` 的薄封装，编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部在包内，换实现时下游不用改。
+## v1.0 里程碑（2026-12-04）
+
+- 八包统一升版 `1.0.0` 并随 [v1.0.0 Release](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) 发布，一次装齐全链路。
+- 新增 `pilot_sim/run_pilot.R` 全层集成模拟数据试点：36 街道 × 24 月 × 2 病种合成面板，L1→L5 一条链路，注入的空间聚集与不平等方向全部被正确还原（详见 [CHANGELOG](CHANGELOG.md)）。
+- 后续方向：真实数据试点（只需 `--monthly` 指向本地 CSV 或 case_panel 的本地数据路径）、时间粒度扩展验证、以及按需拆分的部署文档。
+
+L6 已由正式包 `epiFlow` 承担：`pipeline.R` 是编排入口，计划、指纹缓存、增量重跑、manifest、报告站与冒烟自检全部在包内完成。
 
 ## 版本约定
 

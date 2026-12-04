@@ -140,7 +140,7 @@ Rscript tests/test_epi_core.R
 ## 契约版本规则
 
 `0.1.0` 的字段增删或类型变更必须提升主版本号，并同步更新
-`inst/contract/schema.json` 与端到端冒烟测试的 golden 值。`pop` 是 `population`
+`inst/contract/schema.json` 与端到端冒烟测试的基线值。`pop` 是 `population`
 的兼容旧别名，将在 0.2.0 移除，新代码不要用。
 
 ## 数据隐私

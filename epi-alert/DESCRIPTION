@@ -1,7 +1,7 @@
 Package: epiAlert
 Type: Package
 Title: Seasonal Baselines and Alert Levels for Surveillance Counts
-Version: 0.1.0
+Version: 1.0.0
 Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
 Author: EpiStack Authors [aut, cre]
 Maintainer: EpiStack Authors <epistack@example.com>

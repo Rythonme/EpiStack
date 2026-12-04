@@ -3,7 +3,7 @@
 把原始传染病监测数据，变成可发布的异常预警、空间风险图和健康不平等分析报告。
 纯 R 实现，零第三方依赖，断网可跑。
 
-[English](README.en.md) · 版本 `v0.8.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+[English](README.en.md) · 版本 `v1.0.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
 
 [![R-CMD-check](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -40,53 +40,12 @@ W
 ## 安装
 
 ```r
-# L0 契约与读取
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.1.2/epiCore_0.1.1.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L1 多源接入与质控
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.2.1/epiIngest_0.2.1.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L2 季节性基线与预警分级
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.3.0/epiAlert_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L3 空间自相关与热点识别
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.4.0/epiSpace_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L3.5 空间稳健性体检
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.6.0/epiRobust_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L4 集中指数 / SII / 分解 / 可达性
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.5.0/epiIneq_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L5 单文件报告与看板
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.7.0/epiReport_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
-
-# L6 编排与可复现清单
-install.packages(
-  "https://github.com/Rythonme/EpiStack/releases/download/v0.8.0/epiFlow_0.1.0.tar.gz",
-  repos = NULL, type = "source"
-)
+# v1.0.0：八层一次装齐（也可逐条单独安装）
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.0.0"
+for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
+              "epiRobust", "epiIneq", "epiReport", "epiFlow"))
+  install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
+                   repos = NULL, type = "source")
 
 library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow)
 ```
@@ -103,13 +62,14 @@ library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); libr
 git clone https://github.com/Rythonme/EpiStack.git
 cd EpiStack
 
-Rscript pipeline.R --check     # 跑通全链路 + 结果自检
+Rscript pipeline.R --check     # 跑通全链路 + 结果自检（含 v1.0 全层集成试点）
 Rscript pipeline.R --list      # 只看分层计划
 ```
 
 运行结果在 `pipeline_out/`：
 
 - `site/index.html` —— 报告站，浏览器打开即可
+- `pilot_v1/全层集成试点报告.html` —— v1.0 模拟数据全层集成试点：36 街道 × 24 月 × 2 病种合成面板，L1 接入质控 → L2 回溯预警 → L3 空间热点 → L3.5 稳健性体检 → L4 健康不平等 → L5 集成报告
 - `pipeline_manifest.json` —— 本次运行的清单（各层状态、耗时、契约版本）
 - `<stage>/` —— 各层的 HTML 报告、预警 CSV、阶段缓存
 
@@ -117,12 +77,13 @@ Rscript pipeline.R --list      # 只看分层计划
 
 ```bash
 Rscript vertical_slice/run_e2e.R      # 六层示例，合成数据
+Rscript pilot_sim/run_pilot.R         # v1.0 全层集成试点，合成数据
 Rscript alert_demo/run_alert.R        # 预警演示：基线 → 分级 → 回溯评估
 Rscript space_demo/run_space.R        # 空间演示：Moran → LISA → 热点
 Rscript case_panel/run_panel.R        # 面板示例，内置模拟数据
 ```
 
-四条命令都不需要外部数据，clone 下来直接可跑。
+五条命令都不需要外部数据，clone 下来直接可跑。
 
 ## 用 `epiCore` 读自己的数据
 
@@ -300,11 +261,11 @@ flow_changes(plan, out_dir = "pipeline_out")           # 试运行：哪些阶�
 flow_manifest(res, plan)            # 统一 manifest：版本、层级快照、各阶段状态
 flow_site("pipeline_out/site", files = files, cards = cards,
           results = res)            # 静态报告站，CSS-only 无 JS
-flow_check("tests/smoke_e2e.R")     # golden 冒烟测试钩子
+flow_check("tests/smoke_e2e.R")     # 端到端冒烟测试钩子
 ```
 
 每个阶段对「自身脚本 + 共享输入」取 MD5 指纹，与 `state.json` 比对：
-一致且产物齐全就整段跳过（targets 的 skip-if-unchanged 语义）；
+一致且产物齐全就整段跳过（与主流流水线工具的增量执行语义一致）；
 输入变了或产物缺失才重跑。断网、只装 base R 也能增量重跑。
 
 ## 数据与隐私
@@ -332,10 +293,11 @@ EpiStack/
 ├── robust_demo/               # L3.5 演示：多尺度 / 多邻接 → 稳健性体检报告
 ├── report_demo/               # L5 演示：四类 SVG → 装配 → 看板 → 脱敏
 ├── flow_demo/                 # L6 演示：指纹缓存 → 增量重跑 → 统一 manifest
+├── pilot_sim/                 # v1.0 试点：模拟数据全层集成（L1→L5 一条链路）
 ├── demo/                      # 合成数据生成器
 ├── vertical_slice/            # 六层端到端示例
 ├── case_panel/                # 面板用例（默认模拟数据，--local 读本地私有数据）
-├── pipeline.R                 # 编排入口（薄封装，编排语义在 epi-flow/）
+├── pipeline.R                 # 编排入口
 └── tests/                     # 端到端自检与基线
 ```
 
