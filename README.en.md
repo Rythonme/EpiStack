@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v0.7.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v0.8.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -19,7 +19,7 @@ A layered analysis chain. Each layer does one job, and layers talk to each other
 | L5 | `epiReport` | Single-file HTML reports | layer results → shareable output |
 | L6 | `epiFlow` | Orchestration and manifest | everything → one-command rerun |
 
-L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`) and L5 (`epiReport`) are released. The remaining layers ship monthly; their interfaces will not change.
+L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`) and L6 (`epiFlow`) are released. All eight layers install independently.
 
 The contract — every layer reads and writes only these:
 
@@ -85,10 +85,16 @@ install.packages(
   repos = NULL, type = "source"
 )
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport)
+# L6 orchestration and reproducible manifest
+install.packages(
+  "https://github.com/Rythonme/EpiStack/releases/download/v0.8.0/epiFlow_0.1.0.tar.gz",
+  repos = NULL, type = "source"
+)
+
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow)
 ```
 
-Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md) and [epi-report/README.md](epi-report/README.md).
+Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md) and [epi-flow/README.md](epi-flow/README.md).
 
 ## Quickstart
 
@@ -277,6 +283,25 @@ report_redact(df, c("real-region-or-facility"))       # mask before sharing
 
 Four chart primitives (line / bar / grid / concentration curve) each return a self-contained inline SVG; `report_page()` assembles header, KPIs, cards and footer into one HTML file ready to send by chat or email. Every text exit is escaped, and `report_redact()` masks sensitive strings before assembly; `report_methods()` lists the intended scope of each primitive.
 
+## Incremental orchestration with `epiFlow`
+
+```r
+library(epiFlow)
+
+plan <- flow_plan(".")               # load the declarative layer plan
+res  <- flow_run_all(plan, out_dir = "pipeline_out")   # synthetic chains only (CI safe)
+flow_summary(res)                    # ran / cached / skipped / failed counts
+flow_changes(plan, out_dir = "pipeline_out")           # dry run: what would rerun
+
+flow_manifest(res, plan)             # unified manifest with plan/contract versions
+flow_site("pipeline_out/site", files = files, cards = cards, results = res)
+flow_check("tests/smoke_e2e.R")      # golden smoke-test hook
+```
+
+Each stage fingerprints its own script plus shared inputs with MD5; if the
+fingerprint is unchanged and outputs exist, the stage is skipped entirely
+(targets-style skip-if-unchanged). Pure base R — incremental reruns work offline.
+
 ## Data and privacy
 
 The repository contains synthetic data only: `demo/make_demo_data.R` generates a fixed-seed panel of 31 fictional regions (`D01`–`D31`). Every example and default run uses it.
@@ -294,16 +319,18 @@ EpiStack/
 ├── epi-robust/                # L3.5: formal R package (MAUP / weights / Conley SE / multiplicity)
 ├── epi-ineq/                  # L4: formal R package (curve / CI / SII / decomposition / access)
 ├── epi-report/                # L5: formal R package (SVG charts / assembly / board / masking)
+├── epi-flow/                  # L6: formal R package (plan / fingerprint cache / manifest / site)
 ├── ingest_demo/               # L1 demo: synthetic data → QC report → contract check
 ├── alert_demo/                # L2 demo: injected outbreak → retrospective scan → alert sheet
 ├── space_demo/                # L3 demo: injected cluster → hotspot detection → analysis sheet
 ├── ineq_demo/                 # L4 demo: disadvantaged grid → CI/SII → decomposition → access
 ├── robust_demo/               # L3.5 demo: multi-scale / multi-adjacency → robustness report
 ├── report_demo/               # L5 demo: four SVG charts → assembly → board → masking
+├── flow_demo/                 # L6 demo: fingerprint cache → incremental rerun → manifest
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
-├── pipeline.R                 # orchestration entry point
+├── pipeline.R                 # orchestration entry point (thin wrapper; semantics live in epi-flow/)
 └── tests/                     # end-to-end self-checks and baselines
 ```
 
@@ -319,6 +346,7 @@ EpiStack/
 - [epi-robust/README.md](epi-robust/README.md) — L3.5 package usage and install details
 - [epi-ineq/README.md](epi-ineq/README.md) — L4 package usage and install details
 - [epi-report/README.md](epi-report/README.md) — L5 package usage and install details
+- [epi-flow/README.md](epi-flow/README.md) — L6 package usage and install details
 
 ## License
 

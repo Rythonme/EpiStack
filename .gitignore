@@ -13,6 +13,9 @@ space_demo/output/
 ineq_demo/output/
 robust_demo/output/
 report_demo/output/
+flow_demo/output/
+flow_demo/mini/
+flow_demo/scripts/
 
 # R CMD check 中间目录与构建产物（tarball 由 Release 承载，不入库）
 *.Rcheck/

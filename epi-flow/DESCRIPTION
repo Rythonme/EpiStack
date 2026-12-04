@@ -1,0 +1,21 @@
+Package: epiFlow
+Type: Package
+Title: Plan-Based Orchestration with Fingerprint Caching for EpiStack
+Version: 0.1.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Orchestration layer (L6) of the EpiStack ecosystem. Turns a
+    declarative layer plan into a runnable pipeline: per-stage input
+    fingerprints (targets-style skip-if-unchanged), incremental re-runs,
+    a unified JSON manifest with plan/contract versions, a static report
+    site builder, and a hook for golden smoke checks. Depends on base R
+    only; no targets, jsonlite or other third-party packages.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: tools
+Suggests: epiReport
+NeedsCompilation: no
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues

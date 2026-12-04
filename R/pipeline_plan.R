@@ -4,12 +4,9 @@
 # 这是主仓唯一需要「每月改一行」的地方：把某一层的 current_impl
 # 从 thin 改成 formal、把 impl 指向当月卫星仓即可，上下游契约不变。
 #
-# 当前用「声明式计划 + 输入指纹缓存 + 阶段 rds」模拟 targets 的核心语义：
-#   * 每个 stage 声明输入（脚本与包源码）、输出、依赖层
-#   * 指纹未变且产物齐全则跳过（targets 的 skip-if-unchanged）
-#   * 统一 manifest 记录每阶段状态、耗时、契约版本
-# 2027-08 的 epi-flow 卫星仓会把本计划翻译成 targets 管道，
-# 届时替换执行器即可，不改本文件描述的层级与产物契约。
+# 当前用「声明式计划 + 输入指纹缓存 + 阶段 rds」模拟 targets 的核心语义；
+# 2027-08 起该语义已由 L6 正式包 epiFlow（epi-flow/）承担，
+# pipeline.R 只是把计划交给 flow_run_all() 的薄封装，层级与产物契约不变。
 # =============================================================
 
 # 私有数据源路径解析：公开仓库不含任何绝对路径。
@@ -57,7 +54,7 @@ EPI_STACK_PLAN <- list(
     list(id = "L5", name = "epi-report",  role = "单文件 HTML 报告与看板",
          current_impl = "formal", impl = "epi-report/R/*.R", satellite = "epi-report",  since = "2027-05"),
     list(id = "L6", name = "epi-flow",    role = "编排 / 缓存 / 可复现清单",
-         current_impl = "thin",   impl = "pipeline.R + manifest + golden", satellite = "epi-flow",    since = "2027-08")
+         current_impl = "formal", impl = "epi-flow/R/*.R", satellite = "epi-flow",   since = "2027-08")
   ),
   # 每条流水线是一个可独立运行的 stage；requires 里的私有数据缺失时自动跳过，
   # 因此在没有私有数据的机器与 CI 上也能完整跑通并发布合成数据报告。
@@ -131,6 +128,15 @@ EPI_STACK_PLAN <- list(
       report = "能力演示报告.html"
     ),
     list(
+      id = "flow_l6", label = "L6 编排演示：指纹缓存 → 增量重跑 → 统一清单",
+      script = "flow_demo/run_flow.R",
+      layers = c("L6"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("flow_demo/run_flow.R"),
+      outputs = c("流水线演示.html", "flow_metrics.json"),
+      report = "流水线演示.html"
+    ),
+    list(
       id = "panel_demo", label = "模拟面板端到端演示（默认）",
       script = "case_panel/run_panel.R",
       layers = c("L0", "L1", "L2", "L3", "L4", "L5", "L6"),
@@ -156,7 +162,7 @@ EPI_STACK_PLAN <- list(
   ),
   shared_inputs = c(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
-    "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R",
+    "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R", "bootstrap_flow.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -190,6 +196,11 @@ EPI_STACK_PLAN <- list(
     "epi-robust/R/robust.R", "epi-robust/R/report.R",
     "epi-report/DESCRIPTION", "epi-report/NAMESPACE",
     "epi-report/R/utils.R", "epi-report/R/chart.R", "epi-report/R/theme.R",
-    "epi-report/R/bundle.R", "epi-report/R/example.R"
+    "epi-report/R/bundle.R", "epi-report/R/example.R",
+    "epi-flow/DESCRIPTION", "epi-flow/NAMESPACE",
+    "epi-flow/R/utils.R", "epi-flow/R/json.R", "epi-flow/R/plan.R",
+    "epi-flow/R/fingerprint.R", "epi-flow/R/state.R", "epi-flow/R/run.R",
+    "epi-flow/R/manifest.R", "epi-flow/R/site.R", "epi-flow/R/check.R",
+    "epi-flow/R/example.R"
   )
 )

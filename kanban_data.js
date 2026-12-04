@@ -6,9 +6,9 @@ window.KANBAN_DATA = {
     name: "EpiStack",
     subtitle: "传染病监测数据的分析链路 · 分层实现，契约统一",
     repo: "github.com/Rythonme/EpiStack（公开 · MIT）",
-    updated: "2026-12-01",
+    updated: "2026-12-04",
     owner: "Rythonme",
-    target: "逐月补全 L6，每层可独立安装"
+    target: "逐月补全 L6，每层可独立安装（八层已全部交付）"
   },
   columns: [
     { id: "todo",    title: "待办",   color: "#718096" },
@@ -28,7 +28,7 @@ window.KANBAN_DATA = {
     { id: "E9", title: "L4 不平等层 epiIneq 0.1.0", desc: "人口加权集中曲线与 CI、SII 加权回归、SES 分组分解、距离衰减可达性；12 个导出函数，63 项断言", tag: "发布", week: "v0.5.0", status: "done" },
     { id: "R1", title: "L3.5 稳健性层 epiRobust 0.1.0", desc: "MAUP 多尺度聚合、rook/queen/kNN 权重敏感性、Conley HAC 空间稳健 SE、Bonferroni/BH-FDR 多重比较；单文件 HTML 体检报告；23 项单测，R CMD check 0 ERROR；已作为 L3.5 stage 接入 pipeline.R", tag: "体检", week: "v0.6", status: "done" },
     { id: "R2", title: "L5 报告层 epiReport 0.1.0", desc: "四类内联 SVG 图表（折线/条形/格网/集中曲线）、CSS 主题与单文件装配、report_bundle 汇编、无 JS 交互看板、report_redact 脱敏；18 个导出函数，50 项断言；切片 L5 改用本包，golden 37 项不变", tag: "发布", week: "v0.7", status: "done" },
-    { id: "L6", title: "L6 epiFlow", desc: "全流水线编排、增量重跑、定时调度", tag: "编排", week: "计划", status: "backlog" }
+    { id: "R3", title: "L6 编排层 epiFlow 0.1.0", desc: "声明式计划 flow_plan、输入指纹缓存与增量重跑（targets skip-if-unchanged 语义，纯 base R 复现）、统一 manifest、试运行 flow_changes、静态报告站、golden 冒烟钩子；13 个导出函数，57 项断言；pipeline.R 重写为薄封装，二次运行 9 cached / 0 ran，golden 37 项不变", tag: "编排", week: "v0.8", status: "done" }
   ],
   milestones: [
     { name: "v0.1 · epiCore", date: "2026-11-10", state: "done" },
@@ -40,9 +40,11 @@ window.KANBAN_DATA = {
     { name: "v0.5 · epiIneq", date: "2026-11-23", state: "done" },
     { name: "v0.6 · epiRobust", date: "2026-11-24", state: "done" },
     { name: "v0.7 · epiReport", date: "2026-12-01", state: "done" },
+    { name: "v0.8 · epiFlow", date: "2026-12-04", state: "done" },
     { name: "v1.0 · 全层集成", date: "计划中", state: "" }
   ],
   changelog: [
+    { date: "2026-12-04", text: "v0.8.0：L6 编排层 epiFlow 发布，pipeline.R 的编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部收进包内，主仓入口重写为薄封装；二次运行 9 cached / 0 ran，golden 37 项与 HTML 关键断言逐项不变；新增 flow_demo 演示与 flow_l6 编排阶段；CI 补上 epiFlow 门禁。"},
     { date: "2026-12-01", text: "v0.7.0：L5 报告层 epiReport 发布，两处切片的手写 SVG/CSS/装配改用包原语，业务文案留在切片，golden 37 项与 HTML 关键断言逐项不变；新增 report_demo 演示与 report_l5 编排阶段；CI 补上 epiRobust/epiReport 门禁。" },
     { date: "2026-11-24", text: "通篇检查：产物日志/manifest 改为相对路径，去掉本机目录；清理调试残留与旧日志；入库文件复核无个人敏感信息（仅保留公开安装链接）。golden 37 项复验仍全过。" },
     { date: "2026-11-24", text: "v0.6.0 已打 tag 并发布 Release（含 epiRobust_0.1.0.tar.gz）；epiRobust 以独立 stage 接入 pipeline.R：7 阶段全跑通，golden 37 项仍全过，站点新增稳健性体检报告卡片。" },

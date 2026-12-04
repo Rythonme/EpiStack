@@ -13,9 +13,9 @@ EpiStack 按层交付：每个月把一层从薄实现换成独立 R 包，层�
 | L3.5 | `epiRobust` | 已发布 | MAUP、邻接敏感性、Conley HAC SE、多重比较校正、体检报告 | [`v0.6.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.6.0) |
 | L4 | `epiIneq` | 已发布 | 集中指数 / SII / 分解、可达性 | [`v0.5.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.5.0) |
 | L5 | `epiReport` | 已发布 | 内联 SVG 图表、单文件报告装配、脱敏、无 JS 看板 | [`v0.7.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.7.0) |
-| L6 | `epiFlow` | 计划 | 全流水线编排、增量重跑、定时调度 | — |
+| L6 | `epiFlow` | 已发布 | 声明式编排、输入指纹缓存与增量重跑、统一 manifest、报告站 | [`v0.8.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.8.0) |
 
-L6 目前由 `pipeline.R` 与 `vertical_slice/run_e2e.R` 中的薄实现承担，接口与将来的正式包一致，换实现时下游不用改。
+L6 已由正式包 `epiFlow` 承担：`pipeline.R` 只是把计划交给 `flow_run_all()` 的薄封装，编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部在包内，换实现时下游不用改。
 
 ## 版本约定
 

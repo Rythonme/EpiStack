@@ -2,6 +2,31 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v0.8.0 — 2026-12-04
+
+### epiFlow 0.1.0（L6 编排 / 缓存 / 可复现清单）
+
+- 声明式计划 `flow_plan()`：读入 `R/pipeline_plan.R` 为对象，print 方法展示层级与流水线两张表；无第三方编排器，base R 复现 targets 核心语义。
+- 输入指纹缓存：`flow_fingerprint()` 对「阶段脚本 + inputs + shared_inputs」取 MD5；`flow_run()` / `flow_run_all()` 在指纹未变且产物齐全时整段跳过（skip-if-unchanged），状态机 ran / cached / skipped_missing_data / failed / incomplete。
+- 增量重跑配套：`flow_changes()` 试运行预告谁会重跑、`flow_summary()` 状态计数、`flow_state_read/write()` 维护 `state.json`、`ids=` 按流水线 id 定向重跑、`force=` 全量重跑。
+- 统一可复现清单 `flow_manifest()` / `flow_manifest_write()`：计划版本、契约版本、R 版本、层级快照、各阶段状态与冒烟结果，只记相对路径。
+- 静态报告站 `flow_site()`：卡片 + 执行状态表 + 隐私声明，CSS-only 无 JavaScript；`flow_check()` 承接 golden 冒烟测试钩子（注入 `EPISTACK_PROJECT_ROOT` 与 `EPISTACK_SMOKE_NOQUIT`，读取 n_pass / n_fail 后恢复环境变量）。
+- 自包含示例 `flow_example()`：三轮演示 ran → cached → 改输入重跑，不依赖主仓。
+- 13 个导出、11 篇中文 Rd、57 项单测；`R CMD check` 0 ERROR / 0 NOTE。
+- 执行前注入 `EPISTACK_PROJECT_ROOT` / `EPISTACK_OUT_DIR`，执行后恢复原值；Windows 下经 `do.call(Sys.setenv, ...)` 命名传参，已实测中文路径。
+
+### 主仓切换
+
+- `pipeline.R` 从 255 行薄实现重写为 epiFlow 调用的薄封装：编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部移入包内，CLI 参数（`--all / --check / --force / --list / --out`）与输出格式不变。
+- `R/pipeline_plan.R`：L6 `current_impl` 改 `formal`、`impl` 指向 `epi-flow/R/*.R`；新增 `flow_l6` 演示流水线；`shared_inputs` 登记 `bootstrap_flow.R` 与 epiFlow 源文件。
+- 新增 `flow_demo/run_flow.R`：三阶段迷你流水线连跑三轮演示缓存语义，并用 epiReport 装配单文件《流水线演示》；站点新增「编排层能力演示」卡片。
+- 新增 `bootstrap_flow.R` 加载引导；`epi_json.R` 的 JSON 子集实现随之收编为包内 `.flow_json_*`（含截断/损坏 JSON 的边界保护与未闭合字符串报错，主仓原实现遇损坏输入会死循环，此修复只进包不影响既有行为）。
+- 验证：`Rscript pipeline.R --check` 9 阶段全跑通、golden 37 项全过；二次运行 9 cached / 0 ran；epiFlow 单测 57 项全过。
+
+### 其他
+
+- CI 工作流补上 epiFlow 的 build / check / 单测。
+
 ## v0.7.0 — 2026-12-01
 
 ### epiReport 0.1.0（L5 单文件 HTML 报告）
@@ -21,7 +46,7 @@
 
 ## 未发布
 
-- 产物清单与运行日志改用相对路径，不再把本机目录写进可转发的结果；统计口径与 golden 基线不变。
+- （暂无）
 
 ## v0.6.0 — 2026-11-24
 
