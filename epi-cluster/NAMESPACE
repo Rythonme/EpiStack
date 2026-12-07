@@ -1,0 +1,6 @@
+export(cluster_zones)
+export(cluster_scan)
+export(cluster_example)
+export(cluster_methods)
+S3method(print, epi_cluster_zones)
+S3method(print, epi_cluster)

@@ -3,7 +3,7 @@
 把原始传染病监测数据，变成可发布的异常预警、空间风险图和健康不平等分析报告。
 纯 R 实现，零第三方依赖，断网可跑。
 
-[English](README.en.md) · 版本 `v1.0.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+[English](README.en.md) · 版本 `v1.1.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
 
 [![R-CMD-check](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -22,7 +22,7 @@
 | L5 | `epiReport` | 单文件 HTML 报告 | 各层结果 → 可转发成果 |
 | L6 | `epiFlow` | 编排与可复现清单 | 全部 → 一键复现 |
 
-已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）与 L6（`epiFlow`），全部八层均可独立安装。
+已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）、L6（`epiFlow`）与 L7（`epiCluster`），全部九层均可独立安装。
 
 契约——所有层只认这三样东西：
 
@@ -40,21 +40,21 @@ W
 ## 安装
 
 ```r
-# v1.0.0：八层一次装齐（也可逐条单独安装）
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.0.0"
+# v1.1.0：九层一次装齐（也可逐条单独安装）
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.1.0"
 for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow"))
+              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster"))
   install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster)
 ```
 
 纯 R，无需编译工具，也不需要 Rtools。开发版安装方式见 [epi-core/README.md](epi-core/README.md)、
 [epi-ingest/README.md](epi-ingest/README.md)、[epi-alert/README.md](epi-alert/README.md)、
 [epi-space/README.md](epi-space/README.md)、[epi-robust/README.md](epi-robust/README.md)、
-[epi-ineq/README.md](epi-ineq/README.md)、[epi-report/README.md](epi-report/README.md) 与
-[epi-flow/README.md](epi-flow/README.md)。
+[epi-ineq/README.md](epi-ineq/README.md)、[epi-report/README.md](epi-report/README.md)、
+[epi-flow/README.md](epi-flow/README.md) 与 [epi-cluster/README.md](epi-cluster/README.md)。
 
 ## 快速开始
 
@@ -268,6 +268,24 @@ flow_check("tests/smoke_e2e.R")     # 端到端冒烟测试钩子
 一致且产物齐全就整段跳过（与主流流水线工具的增量执行语义一致）；
 输入变了或产物缺失才重跑。断网、只装 base R 也能增量重跑。
 
+## 用 `epiCluster` 做时空扫描
+
+```r
+library(epiCluster)
+
+ex <- cluster_example()      # 自带确定性合成示例（注入了时空聚集）
+ex$result                   # 主聚集 O/E、p 值、时间窗一目了然
+
+# 自己的数据：契约表 + 邻接（或格网 row/col 自建）
+r <- cluster_scan(contract, W = W, n_mc = 999, seed = 42)
+r$clusters                  # 排名 / 地区 / 时间窗 / O/E / LLR / p 值
+```
+
+Kulldorff 泊松时空扫描：连通 zone × 连续时间窗全部候选一次向量化
+算完，999 次蒙特卡洛纯 base R 数秒完成；p 值永不报 0。
+纯空间层（epiSpace）回答「哪里聚集」，这一层同时回答
+「什么时候、哪里」。零假设数据不报警（自带对照演示）。
+
 ## 数据与隐私
 
 仓库只包含合成数据：`demo/make_demo_data.R` 用固定种子生成 31 个虚构地区（`D01`–`D31`）的面板，不对应任何真实行政区。所有示例和默认链路都只跑这份数据。
@@ -286,6 +304,7 @@ EpiStack/
 ├── epi-ineq/                  # L4：正式 R 包（集中曲线 / CI / SII / 分解 / 可达性）
 ├── epi-report/                # L5：正式 R 包（SVG 图表 / 装配 / 看板 / 脱敏）
 ├── epi-flow/                  # L6：正式 R 包（编排 / 指纹缓存 / manifest / 报告站）
+├── epi-cluster/               # L7：正式 R 包（连通 zone / 时空扫描 / 蒙特卡洛）
 ├── ingest_demo/               # L1 演示：合成数据 → 质控单 → 契约等价性
 ├── alert_demo/                # L2 演示：注入暴发 → 回溯评估 → 预警单
 ├── space_demo/                # L3 演示：注入角落聚集 → 热点识别 → 分析单
@@ -293,6 +312,7 @@ EpiStack/
 ├── robust_demo/               # L3.5 演示：多尺度 / 多邻接 → 稳健性体检报告
 ├── report_demo/               # L5 演示：四类 SVG → 装配 → 看板 → 脱敏
 ├── flow_demo/                 # L6 演示：指纹缓存 → 增量重跑 → 统一 manifest
+├── cluster_demo/              # L7 演示：注入时空聚集 → 扫描还原 → 零假设对照
 ├── pilot_sim/                 # v1.0 试点：模拟数据全层集成（L1→L5 一条链路）
 ├── demo/                      # 合成数据生成器
 ├── vertical_slice/            # 六层端到端示例
@@ -315,6 +335,7 @@ EpiStack/
 - [epi-ineq/README.md](epi-ineq/README.md) —— L4 包的使用与安装细节
 - [epi-report/README.md](epi-report/README.md) —— L5 包的使用与安装细节
 - [epi-flow/README.md](epi-flow/README.md) —— L6 包的使用与安装细节
+- [epi-cluster/README.md](epi-cluster/README.md) —— L7 包的使用与安装细节
 
 ## 许可
 

@@ -54,7 +54,9 @@ EPI_STACK_PLAN <- list(
     list(id = "L5", name = "epi-report",  role = "单文件 HTML 报告与看板",
          current_impl = "formal", impl = "epi-report/R/*.R", satellite = "epi-report",  since = "2027-05"),
     list(id = "L6", name = "epi-flow",    role = "编排 / 缓存 / 可复现清单",
-         current_impl = "formal", impl = "epi-flow/R/*.R", satellite = "epi-flow",   since = "2027-08")
+         current_impl = "formal", impl = "epi-flow/R/*.R", satellite = "epi-flow",   since = "2027-08"),
+    list(id = "L7", name = "epi-cluster", role = "时空聚集 / 时空扫描",
+         current_impl = "formal", impl = "epi-cluster/R/*.R", satellite = "epi-cluster", since = "2027-10")
   ),
   # 每条流水线是一个可独立运行的 stage；requires 里的私有数据缺失时自动跳过，
   # 因此在没有私有数据的机器与 CI 上也能完整跑通并发布合成数据报告。
@@ -137,6 +139,15 @@ EPI_STACK_PLAN <- list(
       report = "流水线演示.html"
     ),
     list(
+      id = "cluster_l7", label = "L7 时空扫描演示：注入聚集还原与零假设对照",
+      script = "cluster_demo/run_cluster.R",
+      layers = c("L7"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("cluster_demo/run_cluster.R"),
+      outputs = c("时空聚集演示.html"),
+      report = "时空聚集演示.html"
+    ),
+    list(
       id = "pilot_v1", label = "v1.0 试点：模拟数据全层集成（L1→L5 一条链路）",
       script = "pilot_sim/run_pilot.R",
       layers = c("L1", "L2", "L3", "L3.5", "L4", "L5"),
@@ -173,6 +184,7 @@ EPI_STACK_PLAN <- list(
   shared_inputs = c(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
     "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R", "bootstrap_flow.R",
+    "bootstrap_cluster.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -211,6 +223,9 @@ EPI_STACK_PLAN <- list(
     "epi-flow/R/utils.R", "epi-flow/R/json.R", "epi-flow/R/plan.R",
     "epi-flow/R/fingerprint.R", "epi-flow/R/state.R", "epi-flow/R/run.R",
     "epi-flow/R/manifest.R", "epi-flow/R/site.R", "epi-flow/R/check.R",
-    "epi-flow/R/example.R"
+    "epi-flow/R/example.R",
+    "epi-cluster/DESCRIPTION", "epi-cluster/NAMESPACE",
+    "epi-cluster/R/utils.R", "epi-cluster/R/zones.R", "epi-cluster/R/scan.R",
+    "epi-cluster/R/example.R"
   )
 )

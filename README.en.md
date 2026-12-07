@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v1.0.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v1.1.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -19,7 +19,7 @@ A layered analysis chain. Each layer does one job, and layers talk to each other
 | L5 | `epiReport` | Single-file HTML reports | layer results → shareable output |
 | L6 | `epiFlow` | Orchestration and manifest | everything → one-command rerun |
 
-L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`) and L6 (`epiFlow`) are released. All eight layers install independently.
+L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`) and L7 (`epiCluster`) are released. All nine layers install independently.
 
 The contract — every layer reads and writes only these:
 
@@ -37,17 +37,17 @@ W
 ## Install
 
 ```r
-# v1.0.0: install all eight layers in one loop (or one by one)
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.0.0"
+# v1.1.0: install all nine layers in one loop (or one by one)
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.1.0"
 for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow"))
+              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster"))
   install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster)
 ```
 
-Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md) and [epi-flow/README.md](epi-flow/README.md).
+Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md) and [epi-cluster/README.md](epi-cluster/README.md).
 
 ## Quickstart
 
@@ -257,6 +257,23 @@ Each stage fingerprints its own script plus shared inputs with MD5; if the
 fingerprint is unchanged and outputs exist, the stage is skipped entirely
 (the same skip-if-unchanged semantics as mainstream pipeline tools). Pure base R — incremental reruns work offline.
 
+## Space-time clusters with `epiCluster`
+
+```r
+library(epiCluster)
+
+ex <- cluster_example()      # built-in deterministic demo with an injected cluster
+ex$result                   # top cluster: O/E, LLR, p-value, time window
+
+r <- cluster_scan(contract, W = W, n_mc = 999, seed = 42)
+r$clusters                  # rank / regions / window / O/E / LLR / p
+```
+
+Kulldorff's Poisson space-time scan: every connected zone × every consecutive
+window is evaluated in one vectorised pass; 999 Monte Carlo simulations run
+in seconds in pure base R. Spatial layers answer "where"; this layer also
+answers "when". A smooth null panel raises no alarm (see the built-in control).
+
 ## Data and privacy
 
 The repository contains synthetic data only: `demo/make_demo_data.R` generates a fixed-seed panel of 31 fictional regions (`D01`–`D31`). Every example and default run uses it.
@@ -275,6 +292,7 @@ EpiStack/
 ├── epi-ineq/                  # L4: formal R package (curve / CI / SII / decomposition / access)
 ├── epi-report/                # L5: formal R package (SVG charts / assembly / board / masking)
 ├── epi-flow/                  # L6: formal R package (plan / fingerprint cache / manifest / site)
+├── epi-cluster/               # L7: formal R package (connected zones / space-time scan / Monte Carlo)
 ├── ingest_demo/               # L1 demo: synthetic data → QC report → contract check
 ├── alert_demo/                # L2 demo: injected outbreak → retrospective scan → alert sheet
 ├── space_demo/                # L3 demo: injected cluster → hotspot detection → analysis sheet
@@ -282,6 +300,7 @@ EpiStack/
 ├── robust_demo/               # L3.5 demo: multi-scale / multi-adjacency → robustness report
 ├── report_demo/               # L5 demo: four SVG charts → assembly → board → masking
 ├── flow_demo/                 # L6 demo: fingerprint cache → incremental rerun → manifest
+├── cluster_demo/              # L7 demo: injected space-time cluster → scan → null control
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
@@ -302,6 +321,7 @@ EpiStack/
 - [epi-ineq/README.md](epi-ineq/README.md) — L4 package usage and install details
 - [epi-report/README.md](epi-report/README.md) — L5 package usage and install details
 - [epi-flow/README.md](epi-flow/README.md) — L6 package usage and install details
+- [epi-cluster/README.md](epi-cluster/README.md) — L7 package usage and install details
 
 ## License
 

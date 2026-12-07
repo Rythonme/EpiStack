@@ -1,0 +1,22 @@
+Package: epiCluster
+Type: Package
+Title: Space-Time Cluster Scanning for Surveillance Counts
+Version: 1.0.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Space-time layer (L7) of the EpiStack ecosystem. Implements the
+    Kulldorff Poisson space-time scan statistic on contract counts: connected
+    zones grown from a graph adjacency matrix, consecutive time windows, and
+    Monte Carlo p-values under a proportional-hazards null. Pure base R with a
+    fully vectorised likelihood-ratio kernel, so 999 simulations run in
+    seconds. Answers "when and where do counts cluster together" - the time
+    dimension that purely spatial layers cannot provide.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: stats, utils
+Suggests: epiCore
+NeedsCompilation: no
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues

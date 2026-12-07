@@ -14,6 +14,11 @@ EpiStack 按层交付：每层都是一个独立 R 包，层间的契约不变�
 | L4 | `epiIneq` | 已发布 | 集中指数 / SII / 分解、可达性 | [`v0.5.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.5.0) |
 | L5 | `epiReport` | 已发布 | 内联 SVG 图表、单文件报告装配、脱敏、无 JS 看板 | [`v0.7.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.7.0) · [v1.0.0](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) |
 | L6 | `epiFlow` | 已发布 | 声明式编排、输入指纹缓存与增量重跑、统一 manifest、报告站 | [`v0.8.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.8.0) · [v1.0.0](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) |
+| L7 | `epiCluster` | 已发布 | 连通 zone 生长、Kulldorff 泊松时空扫描、蒙特卡洛 p 值、零假设对照 | [`v1.1.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.1.0) |
+
+L7 由正式包 `epiCluster` 承担：纯空间层回答「哪里聚集」，时空扫描同时回答
+「什么时候、哪里」；连通 zone × 连续时间窗全候选一次向量化算完，
+蒙特卡洛纯 base R 数秒完成，零假设数据不报警。
 
 ## v1.0 里程碑（2026-12-04）
 

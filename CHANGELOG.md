@@ -2,6 +2,25 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v1.1.0 — 2026-12-07
+
+### 新增 L7：`epiCluster` 1.0.0（时空聚集扫描）
+
+- Kulldorff 泊松时空扫描：连通 zone 逐层生长（人口多者优先，确定性可复现）
+  × 连续时间窗全候选，似然比一次向量化算完；999 次条件多项蒙特卡洛
+  纯 base R 数秒完成，p 值取 (1+#{sim≥obs})/(1+B) 永不报 0
+- 次级聚集按「时空单元无重叠」贪心挑选；`high_only = FALSE` 可同时找低值聚集
+- 4 个导出（`cluster_zones` / `cluster_scan` / `cluster_example` / `cluster_methods`）、
+  4 篇中文 Rd、29 项断言；R CMD check 0 ERROR / 0 NOTE
+- 内置确定性示例：注入的 4 街道 × 3 月聚集被完整还原（O/E 2.35、p = 0.002），
+  零假设面板不报警（自带对照演示）
+
+### 主仓
+
+- 新增 `cluster_demo/` 演示与 `cluster_l7` 编排阶段；报告站新增「时空聚集扫描演示」卡片
+- `bootstrap_cluster.R` 加载引导；CI 补 epiCluster 构建 / 检查 / 单测门禁
+- 验证：`--check` 11 阶段全通、37 项端到端基线断言逐项不变；二次运行 11 cached / 0 ran
+
 ## v1.0.0 — 2026-12-04
 
 ### 全层集成 · 模拟数据试点（pilot_v1）
