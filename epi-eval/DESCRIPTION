@@ -1,0 +1,22 @@
+Package: epiEval
+Type: Package
+Title: Interrupted Time Series and Difference-in-Differences for Policy Evaluation
+Version: 1.0.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Evaluation layer (L8) of the EpiStack ecosystem. Answers "did the
+    intervention work": interrupted time series (ITS) fits a segmented
+    quasi-Poisson model with level and slope change terms plus optional
+    harmonic seasonality, and difference-in-differences (DiD) fits a two-way
+    fixed-effects quasi-Poisson model on panel counts with a pre-period
+    parallel-trend test. Both take the standard EpiStack contract (region /
+    period / count / population) and run in pure base R via stats::glm.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: stats, utils
+Suggests: epiCore
+NeedsCompilation: no
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues

@@ -30,7 +30,8 @@ window.KANBAN_DATA = {
     { id: "R2", title: "L5 报告层 epiReport 0.1.0", desc: "四类内联 SVG 图表（折线/条形/格网/集中曲线）、CSS 主题与单文件装配、report_bundle 汇编、无 JS 交互看板、report_redact 脱敏；18 个导出函数，50 项断言；切片 L5 改用本包，golden 37 项不变", tag: "发布", week: "v0.7", status: "done" },
     { id: "R3", title: "L6 编排层 epiFlow 0.1.0", desc: "声明式计划 flow_plan、输入指纹缓存与增量重跑（targets skip-if-unchanged 语义，纯 base R 复现）、统一 manifest、试运行 flow_changes、静态报告站、golden 冒烟钩子；13 个导出函数，57 项断言；pipeline.R 重写为薄封装，二次运行 9 cached / 0 ran，golden 37 项不变", tag: "编排", week: "v0.8", status: "done" },
     { id: "R4", title: "v1.0 全层集成与模拟试点", desc: "八包统一 1.0.0 并随 v1.0.0 Release 发布；新增 pilot_sim 全层集成试点：36 街道 × 24 月 × 2 病种合成面板，L1 质控→L2 回溯预警→L3 热点→L3.5 稳健→L4 不平等→L5 集成报告一条链路；注入的聚集与不平等方向全部正确还原（Moran +0.70 / CI -0.34 / 率比 3.2）；golden 37 项不变，二次运行 10 cached / 0 ran", tag: "里程碑", week: "v1.0", status: "done" },
-    { id: "R5", title: "L7 时空聚集层 epiCluster 1.0.0", desc: "Kulldorff 泊松时空扫描：连通 zone 逐层生长（人口优先、确定性）、时间窗全候选似然比一次向量化算完，999 次蒙特卡洛纯 base R 数秒、p 永不报 0；注入的 4 街道 × 3 月聚集被还原（O/E 2.35、p=0.002、时间窗吻合），零假设面板不报警；4 导出 29 断言；--check 11 阶段全通，二次运行 11 cached / 0 ran", tag: "方法", week: "v1.1", status: "done" }
+    { id: "R5", title: "L7 时空聚集层 epiCluster 1.0.0", desc: "Kulldorff 泊松时空扫描：连通 zone 逐层生长（人口优先、确定性）、时间窗全候选似然比一次向量化算完，999 次蒙特卡洛纯 base R 数秒、p 永不报 0；注入的 4 街道 × 3 月聚集被还原（O/E 2.35、p=0.002、时间窗吻合），零假设面板不报警；4 导出 29 断言；--check 11 阶段全通，二次运行 11 cached / 0 ran", tag: "方法", week: "v1.1", status: "done" },
+    { id: "R6", title: "L8 效果评估层 epiEval 1.0.0", desc: "干预效果评估双设计：ITS 分段准泊松 GLM（水平变化 + 斜率变化 + 两阶调和季节项，CI 用残差自由度 t 分位）与 DiD 双向固定效应（处理组抬升 RR + 平行趋势检验，拒绝时明确提示慎读）；同一注入（水平 1.40 / 斜率 1.012）被同时还原：ITS RR 1.400、DiD RR 1.461、平行趋势 p=0.93，零假设均不显著；4 导出 33 断言；--check 12 阶段全通，二次运行 12 cached / 0 ran", tag: "方法", week: "v1.2", status: "done" }
   ],
   milestones: [
     { name: "v0.1 · epiCore", date: "2026-11-10", state: "done" },
@@ -45,9 +46,10 @@ window.KANBAN_DATA = {
     { name: "v0.8 · epiFlow", date: "2026-12-04", state: "done" },
     { name: "v1.0 · 全层集成", date: "2026-12-04", state: "done" },
     { name: "v1.1 · epiCluster", date: "2026-12-07", state: "done" },
-    { name: "v1.2 · epiEval", date: "计划中", state: "" }
+    { name: "v1.2 · epiEval", date: "2026-12-08", state: "done" }
   ],
   changelog: [
+    { date: "2026-12-08", text: "v1.2.0：L8 效果评估层 epiEval 发布。ITS 分段准泊松 GLM（水平/斜率变化 + 调和季节项）与 DiD 双向固定效应（附平行趋势检验），全部 stats::glm 纯 base R；同一注入被双设计同时还原且零假设不误报；新增 eval_demo 演示与 eval_l8 编排阶段；--check 12 阶段全通、37 项端到端基线不变。"},
     { date: "2026-12-07", text: "v1.1.0：L7 时空聚集层 epiCluster 发布。Kulldorff 泊松时空扫描（连通 zone × 连续时间窗全候选向量化 + 条件多项蒙特卡洛，纯 base R）；注入聚集被完整还原且零假设不报警；新增 cluster_demo 演示与 cluster_l7 编排阶段；--check 11 阶段全通、37 项端到端基线不变。"},
     { date: "2026-12-04", text: "v1.0.0：八包统一 1.0.0 一次装齐；新增 pilot_sim 全层集成模拟试点（36 街道 × 24 月 × 2 病种），L1→L5 一条链路跑通，注入的空间聚集与不平等方向全部正确还原；报告站新增试点卡片；golden 37 项逐项不变，二次运行 10 cached / 0 ran。"},
     { date: "2026-12-04", text: "v0.8.0：L6 编排层 epiFlow 发布，pipeline.R 的编排语义（指纹缓存 / 增量重跑 / manifest / 报告站 / 冒烟钩子）全部收进包内，主仓入口重写为薄封装；二次运行 9 cached / 0 ran，golden 37 项与 HTML 关键断言逐项不变；新增 flow_demo 演示与 flow_l6 编排阶段；CI 补上 epiFlow 门禁。"},

@@ -3,7 +3,7 @@
 把原始传染病监测数据，变成可发布的异常预警、空间风险图和健康不平等分析报告。
 纯 R 实现，零第三方依赖，断网可跑。
 
-[English](README.en.md) · 版本 `v1.1.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+[English](README.en.md) · 版本 `v1.2.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
 
 [![R-CMD-check](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -21,8 +21,10 @@
 | L4 | `epiIneq` | 集中指数 / SII / 分解 | 长表 + SES → 不平等指标 |
 | L5 | `epiReport` | 单文件 HTML 报告 | 各层结果 → 可转发成果 |
 | L6 | `epiFlow` | 编排与可复现清单 | 全部 → 一键复现 |
+| L7 | `epiCluster` | 泊松时空扫描 | 长表 + 邻接 → 时空聚集 |
+| L8 | `epiEval` | 干预效果评估（ITS + DiD） | 长表 + 干预时点 → 效应与 CI |
 
-已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）、L6（`epiFlow`）与 L7（`epiCluster`），全部九层均可独立安装。
+已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）、L6（`epiFlow`）、L7（`epiCluster`）与 L8（`epiEval`），全部十层均可独立安装。
 
 契约——所有层只认这三样东西：
 
@@ -40,21 +42,22 @@ W
 ## 安装
 
 ```r
-# v1.1.0：九层一次装齐（也可逐条单独安装）
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.1.0"
+# v1.2.0：十层一次装齐（也可逐条单独安装）
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.2.0"
 for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster"))
+              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster",
+              "epiEval"))
   install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval)
 ```
 
 纯 R，无需编译工具，也不需要 Rtools。开发版安装方式见 [epi-core/README.md](epi-core/README.md)、
 [epi-ingest/README.md](epi-ingest/README.md)、[epi-alert/README.md](epi-alert/README.md)、
 [epi-space/README.md](epi-space/README.md)、[epi-robust/README.md](epi-robust/README.md)、
 [epi-ineq/README.md](epi-ineq/README.md)、[epi-report/README.md](epi-report/README.md)、
-[epi-flow/README.md](epi-flow/README.md) 与 [epi-cluster/README.md](epi-cluster/README.md)。
+[epi-flow/README.md](epi-flow/README.md)、[epi-cluster/README.md](epi-cluster/README.md) 与 [epi-eval/README.md](epi-eval/README.md)。
 
 ## 快速开始
 
@@ -80,6 +83,7 @@ Rscript vertical_slice/run_e2e.R      # 六层示例，合成数据
 Rscript pilot_sim/run_pilot.R         # v1.0 全层集成试点，合成数据
 Rscript alert_demo/run_alert.R        # 预警演示：基线 → 分级 → 回溯评估
 Rscript space_demo/run_space.R        # 空间演示：Moran → LISA → 热点
+Rscript eval_demo/run_eval.R          # 效果评估演示：ITS + DiD 还原注入
 Rscript case_panel/run_panel.R        # 面板示例，内置模拟数据
 ```
 
@@ -286,6 +290,27 @@ Kulldorff 泊松时空扫描：连通 zone × 连续时间窗全部候选一次�
 纯空间层（epiSpace）回答「哪里聚集」，这一层同时回答
 「什么时候、哪里」。零假设数据不报警（自带对照演示）。
 
+## 用 `epiEval` 评估干预效果
+
+```r
+library(epiEval)
+
+ex <- eval_example()            # 自带确定性合成示例（12 地区 × 48 期）
+ex$result_its                   # ITS：水平变化 RR ≈ 1.40、斜率变化 RR ≈ 1.01
+ex$result_did                    # DiD：处理后 RR ≈ 1.46，平行趋势不拒绝
+
+# 自己的数据：干预时点前 ITS，有处理/对照地区时 DiD
+its <- eval_its(contract, intervention = "2026-01")
+did <- eval_did(panel, treated = c("A区", "B区"),
+                intervention_time = "2026-01")
+did$pre_trend                    # 平行趋势检验（识别假设体检）
+```
+
+预警回答「有没有异常」，扫描回答「何时何地聚集」，效果评估回答
+最后一步：「干预之后，计数真的变了吗、变了多少？」两个模型都由
+`stats::glm` 完成，纯 base R；DiD 先看平行趋势，拒绝时打印会
+明确提示「慎读效应」。
+
 ## 数据与隐私
 
 仓库只包含合成数据：`demo/make_demo_data.R` 用固定种子生成 31 个虚构地区（`D01`–`D31`）的面板，不对应任何真实行政区。所有示例和默认链路都只跑这份数据。
@@ -305,6 +330,7 @@ EpiStack/
 ├── epi-report/                # L5：正式 R 包（SVG 图表 / 装配 / 看板 / 脱敏）
 ├── epi-flow/                  # L6：正式 R 包（编排 / 指纹缓存 / manifest / 报告站）
 ├── epi-cluster/               # L7：正式 R 包（连通 zone / 时空扫描 / 蒙特卡洛）
+├── epi-eval/                  # L8：正式 R 包（ITS / DiD / 平行趋势检验）
 ├── ingest_demo/               # L1 演示：合成数据 → 质控单 → 契约等价性
 ├── alert_demo/                # L2 演示：注入暴发 → 回溯评估 → 预警单
 ├── space_demo/                # L3 演示：注入角落聚集 → 热点识别 → 分析单
@@ -313,6 +339,7 @@ EpiStack/
 ├── report_demo/               # L5 演示：四类 SVG → 装配 → 看板 → 脱敏
 ├── flow_demo/                 # L6 演示：指纹缓存 → 增量重跑 → 统一 manifest
 ├── cluster_demo/              # L7 演示：注入时空聚集 → 扫描还原 → 零假设对照
+├── eval_demo/                 # L8 演示：注入干预效应 → ITS/DiD 还原 → 零假设对照
 ├── pilot_sim/                 # v1.0 试点：模拟数据全层集成（L1→L5 一条链路）
 ├── demo/                      # 合成数据生成器
 ├── vertical_slice/            # 六层端到端示例
@@ -336,6 +363,7 @@ EpiStack/
 - [epi-report/README.md](epi-report/README.md) —— L5 包的使用与安装细节
 - [epi-flow/README.md](epi-flow/README.md) —— L6 包的使用与安装细节
 - [epi-cluster/README.md](epi-cluster/README.md) —— L7 包的使用与安装细节
+- [epi-eval/README.md](epi-eval/README.md) —— L8 包的使用与安装细节
 
 ## 许可
 

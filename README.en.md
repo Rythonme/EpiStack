@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v1.1.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v1.2.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -18,8 +18,10 @@ A layered analysis chain. Each layer does one job, and layers talk to each other
 | L4 | `epiIneq` | Concentration index / SII / decomposition | table + SES → inequality metrics |
 | L5 | `epiReport` | Single-file HTML reports | layer results → shareable output |
 | L6 | `epiFlow` | Orchestration and manifest | everything → one-command rerun |
+| L7 | `epiCluster` | Poisson space-time scan | table + weights → space-time clusters |
+| L8 | `epiEval` | Intervention evaluation (ITS + DiD) | table + intervention time → effects with CI |
 
-L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`) and L7 (`epiCluster`) are released. All nine layers install independently.
+L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`), L7 (`epiCluster`) and L8 (`epiEval`) are released. All ten layers install independently.
 
 The contract — every layer reads and writes only these:
 
@@ -37,17 +39,18 @@ W
 ## Install
 
 ```r
-# v1.1.0: install all nine layers in one loop (or one by one)
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.1.0"
+# v1.2.0: install all ten layers in one loop (or one by one)
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.2.0"
 for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster"))
+              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster",
+              "epiEval"))
   install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval)
 ```
 
-Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md) and [epi-cluster/README.md](epi-cluster/README.md).
+Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md), [epi-cluster/README.md](epi-cluster/README.md) and [epi-eval/README.md](epi-eval/README.md).
 
 ## Quickstart
 
@@ -274,6 +277,27 @@ window is evaluated in one vectorised pass; 999 Monte Carlo simulations run
 in seconds in pure base R. Spatial layers answer "where"; this layer also
 answers "when". A smooth null panel raises no alarm (see the built-in control).
 
+## Intervention evaluation with `epiEval`
+
+```r
+library(epiEval)
+
+ex <- eval_example()      # built-in deterministic demo: 12 regions × 48 periods
+ex$result_its             # ITS: level-change RR ≈ 1.40, slope-change RR ≈ 1.01
+ex$result_did             # DiD: post-intervention RR ≈ 1.46, parallel trends hold
+
+# Your own data: ITS with only an intervention date, DiD with treated/control
+its <- eval_its(contract, intervention = "2026-01")
+did <- eval_did(panel, treated = c("A", "B"), intervention_time = "2026-01")
+did$pre_trend             # pre-period parallel-trend test
+```
+
+Alerting answers "is anything abnormal", scanning answers "when and where",
+and evaluation answers the final question: "did the intervention actually
+change the counts, and by how much?" Both models run through `stats::glm`
+in pure base R. For DiD, read the parallel-trend test first — the print
+method flags an explicit warning when it fails.
+
 ## Data and privacy
 
 The repository contains synthetic data only: `demo/make_demo_data.R` generates a fixed-seed panel of 31 fictional regions (`D01`–`D31`). Every example and default run uses it.
@@ -293,6 +317,7 @@ EpiStack/
 ├── epi-report/                # L5: formal R package (SVG charts / assembly / board / masking)
 ├── epi-flow/                  # L6: formal R package (plan / fingerprint cache / manifest / site)
 ├── epi-cluster/               # L7: formal R package (connected zones / space-time scan / Monte Carlo)
+├── epi-eval/                  # L8: formal R package (ITS / DiD / parallel-trend test)
 ├── ingest_demo/               # L1 demo: synthetic data → QC report → contract check
 ├── alert_demo/                # L2 demo: injected outbreak → retrospective scan → alert sheet
 ├── space_demo/                # L3 demo: injected cluster → hotspot detection → analysis sheet
@@ -301,6 +326,7 @@ EpiStack/
 ├── report_demo/               # L5 demo: four SVG charts → assembly → board → masking
 ├── flow_demo/                 # L6 demo: fingerprint cache → incremental rerun → manifest
 ├── cluster_demo/              # L7 demo: injected space-time cluster → scan → null control
+├── eval_demo/                 # L8 demo: injected intervention effect → ITS/DiD recovery → null control
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
@@ -322,6 +348,7 @@ EpiStack/
 - [epi-report/README.md](epi-report/README.md) — L5 package usage and install details
 - [epi-flow/README.md](epi-flow/README.md) — L6 package usage and install details
 - [epi-cluster/README.md](epi-cluster/README.md) — L7 package usage and install details
+- [epi-eval/README.md](epi-eval/README.md) — L8 package usage and install details
 
 ## License
 

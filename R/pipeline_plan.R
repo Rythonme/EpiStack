@@ -56,7 +56,9 @@ EPI_STACK_PLAN <- list(
     list(id = "L6", name = "epi-flow",    role = "编排 / 缓存 / 可复现清单",
          current_impl = "formal", impl = "epi-flow/R/*.R", satellite = "epi-flow",   since = "2027-08"),
     list(id = "L7", name = "epi-cluster", role = "时空聚集 / 时空扫描",
-         current_impl = "formal", impl = "epi-cluster/R/*.R", satellite = "epi-cluster", since = "2027-10")
+         current_impl = "formal", impl = "epi-cluster/R/*.R", satellite = "epi-cluster", since = "2027-10"),
+    list(id = "L8", name = "epi-eval", role = "干预效果评估 / ITS + DiD",
+         current_impl = "formal", impl = "epi-eval/R/*.R", satellite = "epi-eval", since = "2027-11")
   ),
   # 每条流水线是一个可独立运行的 stage；requires 里的私有数据缺失时自动跳过，
   # 因此在没有私有数据的机器与 CI 上也能完整跑通并发布合成数据报告。
@@ -148,6 +150,15 @@ EPI_STACK_PLAN <- list(
       report = "时空聚集演示.html"
     ),
     list(
+      id = "eval_l8", label = "L8 效果评估演示：ITS + DiD 双设计还原同一注入",
+      script = "eval_demo/run_eval.R",
+      layers = c("L8"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("eval_demo/run_eval.R"),
+      outputs = c("效果评估演示.html"),
+      report = "效果评估演示.html"
+    ),
+    list(
       id = "pilot_v1", label = "v1.0 试点：模拟数据全层集成（L1→L5 一条链路）",
       script = "pilot_sim/run_pilot.R",
       layers = c("L1", "L2", "L3", "L3.5", "L4", "L5"),
@@ -184,7 +195,7 @@ EPI_STACK_PLAN <- list(
   shared_inputs = c(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
     "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R", "bootstrap_flow.R",
-    "bootstrap_cluster.R",
+    "bootstrap_cluster.R", "bootstrap_eval.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -226,6 +237,9 @@ EPI_STACK_PLAN <- list(
     "epi-flow/R/example.R",
     "epi-cluster/DESCRIPTION", "epi-cluster/NAMESPACE",
     "epi-cluster/R/utils.R", "epi-cluster/R/zones.R", "epi-cluster/R/scan.R",
-    "epi-cluster/R/example.R"
+    "epi-cluster/R/example.R",
+    "epi-eval/DESCRIPTION", "epi-eval/NAMESPACE",
+    "epi-eval/R/utils.R", "epi-eval/R/its.R", "epi-eval/R/did.R",
+    "epi-eval/R/example.R"
   )
 )
