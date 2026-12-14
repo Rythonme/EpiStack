@@ -58,7 +58,9 @@ EPI_STACK_PLAN <- list(
     list(id = "L7", name = "epi-cluster", role = "时空聚集 / 时空扫描",
          current_impl = "formal", impl = "epi-cluster/R/*.R", satellite = "epi-cluster", since = "2027-10"),
     list(id = "L8", name = "epi-eval", role = "干预效果评估 / ITS + DiD",
-         current_impl = "formal", impl = "epi-eval/R/*.R", satellite = "epi-eval", since = "2027-11")
+         current_impl = "formal", impl = "epi-eval/R/*.R", satellite = "epi-eval", since = "2027-11"),
+    list(id = "L9", name = "epi-series", role = "负二项前瞻预测 / 滚动回测",
+         current_impl = "formal", impl = "epi-series/R/*.R", satellite = "epi-series", since = "2027-12")
   ),
   # 每条流水线是一个可独立运行的 stage；requires 里的私有数据缺失时自动跳过，
   # 因此在没有私有数据的机器与 CI 上也能完整跑通并发布合成数据报告。
@@ -159,6 +161,15 @@ EPI_STACK_PLAN <- list(
       report = "效果评估演示.html"
     ),
     list(
+      id = "series_l9", label = "L9 前瞻预测演示：NB2 外推 + 注入识别 + 回测",
+      script = "series_demo/run_series.R",
+      layers = c("L9"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("series_demo/run_series.R"),
+      outputs = c("前瞻预测演示.html"),
+      report = "前瞻预测演示.html"
+    ),
+    list(
       id = "pilot_v1", label = "v1.0 试点：模拟数据全层集成（L1→L5 一条链路）",
       script = "pilot_sim/run_pilot.R",
       layers = c("L1", "L2", "L3", "L3.5", "L4", "L5"),
@@ -195,7 +206,7 @@ EPI_STACK_PLAN <- list(
   shared_inputs = c(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
     "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R", "bootstrap_flow.R",
-    "bootstrap_cluster.R", "bootstrap_eval.R",
+    "bootstrap_cluster.R", "bootstrap_eval.R", "bootstrap_series.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -240,6 +251,9 @@ EPI_STACK_PLAN <- list(
     "epi-cluster/R/example.R",
     "epi-eval/DESCRIPTION", "epi-eval/NAMESPACE",
     "epi-eval/R/utils.R", "epi-eval/R/its.R", "epi-eval/R/did.R",
-    "epi-eval/R/example.R"
+    "epi-eval/R/example.R",
+    "epi-series/DESCRIPTION", "epi-series/NAMESPACE",
+    "epi-series/R/utils.R", "epi-series/R/forecast.R", "epi-series/R/backtest.R",
+    "epi-series/R/example.R"
   )
 )

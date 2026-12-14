@@ -16,6 +16,7 @@ EpiStack 按层交付：每层都是一个独立 R 包，层间的契约不变�
 | L6 | `epiFlow` | 已发布 | 声明式编排、输入指纹缓存与增量重跑、统一 manifest、报告站 | [`v0.8.0`](https://github.com/Rythonme/EpiStack/releases/tag/v0.8.0) · [v1.0.0](https://github.com/Rythonme/EpiStack/releases/tag/v1.0.0) |
 | L7 | `epiCluster` | 已发布 | 连通 zone 生长、Kulldorff 泊松时空扫描、蒙特卡洛 p 值、零假设对照 | [`v1.1.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.1.0) |
 | L8 | `epiEval` | 已发布 | ITS（水平/斜率变化 + 调和季节项）、DiD（双向固定效应）、平行趋势检验 | [`v1.2.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.2.0) |
+| L9 | `epiSeries` | 已发布 | NB2 前瞻预测（趋势 + 调和季节项，区间取 NB 分位数）、滚动原点回测（MAE/RMSE/覆盖率） | [`v1.3.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.3.0) |
 
 L7 由正式包 `epiCluster` 承担：纯空间层回答「哪里聚集」，时空扫描同时回答
 「什么时候、哪里」；连通 zone × 连续时间窗全候选一次向量化算完，
@@ -25,6 +26,11 @@ L8 由正式包 `epiEval` 承担：预警回答「有没有异常」，扫描回
 聚集」，效果评估回答最后一步「干预之后变了多少」。ITS 与 DiD 都由
 `stats::glm` 完成（分段准泊松 / 双向固定效应），DiD 附平行趋势检验，
 拒绝时打印明确提示慎读效应。
+
+L9 由正式包 `epiSeries` 承担：预警的基线带是「同期对照」，前瞻预测是
+「自身趋势外推」，两者超界互相印证。NB2 的 Fisher scoring 与轮廓似然
+theta 全部自写、纯 base R；预测区间取负二项分位数，过散度自动进宽度；
+`series_backtest()` 强制「先回测再可信」。
 
 ## v1.0 里程碑（2026-12-04）
 

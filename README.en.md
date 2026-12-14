@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v1.2.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v1.3.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -20,8 +20,9 @@ A layered analysis chain. Each layer does one job, and layers talk to each other
 | L6 | `epiFlow` | Orchestration and manifest | everything → one-command rerun |
 | L7 | `epiCluster` | Poisson space-time scan | table + weights → space-time clusters |
 | L8 | `epiEval` | Intervention evaluation (ITS + DiD) | table + intervention time → effects with CI |
+| L9 | `epiSeries` | Negative binomial forecasting with backtest | table → point forecasts, intervals, coverage |
 
-L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`), L7 (`epiCluster`) and L8 (`epiEval`) are released. All ten layers install independently.
+L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`), L7 (`epiCluster`), L8 (`epiEval`) and L9 (`epiSeries`) are released. All eleven layers install independently.
 
 The contract — every layer reads and writes only these:
 
@@ -39,18 +40,18 @@ W
 ## Install
 
 ```r
-# v1.2.0: install all ten layers in one loop (or one by one)
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.2.0"
+# v1.3.0: install all eleven layers in one loop (or one by one)
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.3.0"
 for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
               "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster",
-              "epiEval"))
+              "epiEval", "epiSeries"))
   install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval); library(epiSeries)
 ```
 
-Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md), [epi-cluster/README.md](epi-cluster/README.md) and [epi-eval/README.md](epi-eval/README.md).
+Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md), [epi-cluster/README.md](epi-cluster/README.md), [epi-eval/README.md](epi-eval/README.md) and [epi-series/README.md](epi-series/README.md).
 
 ## Quickstart
 
@@ -76,6 +77,7 @@ Rscript vertical_slice/run_e2e.R      # six-layer example, synthetic data
 Rscript pilot_sim/run_pilot.R         # v1.0 integrated pilot, synthetic data
 Rscript alert_demo/run_alert.R        # alerting demo: baseline → grading → retrospective scan
 Rscript space_demo/run_space.R        # spatial demo: Moran → LISA → hotspots
+Rscript series_demo/run_series.R      # forecasting demo: NB2 extrapolation + surge detection
 Rscript case_panel/run_panel.R        # panel example, built-in synthetic data
 ```
 
@@ -298,6 +300,29 @@ change the counts, and by how much?" Both models run through `stats::glm`
 in pure base R. For DiD, read the parallel-trend test first — the print
 method flags an explicit warning when it fails.
 
+## Prospective forecasting with `epiSeries`
+
+```r
+library(epiSeries)
+
+ex <- series_example()    # deterministic demo: 12 regions × 48 periods,
+                          # last 3 periods injected with a 2× surge
+ex$result                 # fit on 45 periods, forecast 3 ahead:
+                          # all 3 observations exceed the 95% upper bound
+ex$backtest               # rolling-origin backtest on smooth data
+
+# Your own data:
+fc <- series_forecast(contract, horizon = 3)
+bt <- series_backtest(contract, n_test = 6, horizon = 1)
+bt$metrics$coverage95     # below 0.9? do not trust the point forecast yet
+```
+
+Alerting baselines compare "this period vs the same period in past years";
+prospective forecasting extrapolates the series' own trend and seasonality,
+so the two exceedances can corroborate each other. The negative binomial
+dispersion is estimated by profile likelihood and feeds directly into the
+prediction intervals — pure base R, no MASS / forecast.
+
 ## Data and privacy
 
 The repository contains synthetic data only: `demo/make_demo_data.R` generates a fixed-seed panel of 31 fictional regions (`D01`–`D31`). Every example and default run uses it.
@@ -318,6 +343,7 @@ EpiStack/
 ├── epi-flow/                  # L6: formal R package (plan / fingerprint cache / manifest / site)
 ├── epi-cluster/               # L7: formal R package (connected zones / space-time scan / Monte Carlo)
 ├── epi-eval/                  # L8: formal R package (ITS / DiD / parallel-trend test)
+├── epi-series/                # L9: formal R package (NB2 forecasting / rolling backtest)
 ├── ingest_demo/               # L1 demo: synthetic data → QC report → contract check
 ├── alert_demo/                # L2 demo: injected outbreak → retrospective scan → alert sheet
 ├── space_demo/                # L3 demo: injected cluster → hotspot detection → analysis sheet
@@ -327,6 +353,7 @@ EpiStack/
 ├── flow_demo/                 # L6 demo: fingerprint cache → incremental rerun → manifest
 ├── cluster_demo/              # L7 demo: injected space-time cluster → scan → null control
 ├── eval_demo/                 # L8 demo: injected intervention effect → ITS/DiD recovery → null control
+├── series_demo/               # L9 demo: injected end-period surge → prospective detection → null control
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
@@ -349,6 +376,7 @@ EpiStack/
 - [epi-flow/README.md](epi-flow/README.md) — L6 package usage and install details
 - [epi-cluster/README.md](epi-cluster/README.md) — L7 package usage and install details
 - [epi-eval/README.md](epi-eval/README.md) — L8 package usage and install details
+- [epi-series/README.md](epi-series/README.md) — L9 package usage and install details
 
 ## License
 

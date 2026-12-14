@@ -2,6 +2,34 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v1.3.0 — 2026-12-14
+
+### 新增 L9：`epiSeries` 1.0.0（负二项前瞻预测）
+
+- **NB2 前瞻预测**：对数尺度线性趋势 + 调和季节项 + 人口 offset；
+  Fisher scoring（IRLS 权重 mu/(1+mu/theta)）自写实现，离散参数 theta
+  由轮廓似然 `optimize()` 给出——不引 MASS / forecast，纯 base R
+- **区间即分布**：点预测 = NB 均值，预测区间取负二项分位数
+  （`qnbinom`）与正态近似取包络，过散度自动进入区间宽度；
+  Pearson 散度 <= 1 时自动退化为泊松（theta = Inf）
+- **滚动原点回测**：`series_backtest()` 逐原点重演「只看过去」的拟合
+  与外推，汇总 MAE / RMSE / MAPE 与 80% / 95% 区间覆盖率——
+  「先回测再可信」
+- 4 个导出（`series_forecast` / `series_backtest` / `series_example` /
+  `series_methods`）、4 篇中文 Rd、38 项断言；R CMD check
+  0 ERROR / 0 NOTE
+- 内置确定性示例：12 地区 × 48 期，末 3 期注入 2 倍上抬——前 45 期
+  拟合、前瞻 3 期，观测整体越过 95% 上界（3/3）；零假设 0/3、点预测
+  相对误差 < 3%；回测 MAPE 0.72%、95% 覆盖 6/6
+
+### 主仓
+
+- 新增 `series_demo/` 演示与 `series_l9` 编排阶段；报告站新增
+  「前瞻预测演示」卡片
+- `bootstrap_series.R` 加载引导；CI 补 epiSeries 构建 / 检查 / 单测门禁
+- 验证：`--check` 13 阶段全通、37 项端到端基线断言逐项不变；
+  二次运行 13 cached / 0 ran
+
 ## v1.2.0 — 2026-12-08
 
 ### 新增 L8：`epiEval` 1.0.0（干预效果评估）

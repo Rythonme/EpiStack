@@ -1,0 +1,8 @@
+export(series_forecast)
+export(series_backtest)
+export(series_example)
+export(series_methods)
+S3method(print, epi_series_forecast)
+S3method(print, epi_series_backtest)
+importFrom(stats, aggregate, coef, lm, optimize, qnbinom, qpois, qt)
+importFrom(utils, packageVersion)

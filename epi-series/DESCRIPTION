@@ -1,0 +1,23 @@
+Package: epiSeries
+Type: Package
+Title: Negative Binomial Prospective Forecasting for Surveillance Counts
+Version: 1.0.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Forecasting layer (L9) of the EpiStack ecosystem. Prospective
+    forecasting of aggregated surveillance counts with a negative binomial
+    (NB2) regression on the log scale: linear trend plus harmonic seasonality,
+    dispersion estimated by profile likelihood, and prediction intervals taken
+    from the negative binomial distribution itself. A rolling-origin backtest
+    reports MAE / RMSE and interval coverage so the forecast can be judged
+    before it is trusted. Pure base R via stats::glm-compatible Fisher
+    scoring; MASS and forecast are deliberately avoided.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 3.6.0)
+Imports: stats, utils
+Suggests: epiCore
+NeedsCompilation: no
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues
