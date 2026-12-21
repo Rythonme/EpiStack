@@ -3,7 +3,7 @@
 把原始传染病监测数据，变成可发布的异常预警、空间风险图和健康不平等分析报告。
 纯 R 实现，零第三方依赖，断网可跑。
 
-[English](README.en.md) · 版本 `v1.3.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
+[English](README.en.md) · 版本 `v1.4.0` · [更新日志](CHANGELOG.md) · [路线图](ROADMAP.md)
 
 [![R-CMD-check](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Rythonme/EpiStack/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -24,8 +24,9 @@
 | L7 | `epiCluster` | 泊松时空扫描 | 长表 + 邻接 → 时空聚集 |
 | L8 | `epiEval` | 干预效果评估（ITS + DiD） | 长表 + 干预时点 → 效应与 CI |
 | L9 | `epiSeries` | 负二项前瞻预测与回测 | 长表 → 点预测与区间、覆盖率 |
+| L10 | `epiSurv` | 年龄标化（ASR + SMR） | 年龄层长表 → 标化率、SMR 与区间 |
 
-已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）、L6（`epiFlow`）、L7（`epiCluster`）、L8（`epiEval`）与 L9（`epiSeries`），全部十一层均可独立安装。
+已发布 L0（`epiCore`）、L1（`epiIngest`）、L2（`epiAlert`）、L3（`epiSpace`）、L3.5（`epiRobust`）、L4（`epiIneq`）、L5（`epiReport`）、L6（`epiFlow`）、L7（`epiCluster`）、L8（`epiEval`）、L9（`epiSeries`）与 L10（`epiSurv`），全部十二层均可独立安装。
 
 契约——所有层只认这三样东西：
 
@@ -43,22 +44,24 @@ W
 ## 安装
 
 ```r
-# v1.3.0：十一层一次装齐（也可逐条单独安装）
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.3.0"
-for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster",
-              "epiEval", "epiSeries"))
-  install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
+# v1.4.0：十二层一次装齐（也可逐条单独安装）
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.4.0"
+pkgs <- c(epiCore = "1.1.0", epiIngest = "1.0.0", epiAlert = "1.0.0",
+          epiSpace = "1.0.0", epiRobust = "1.0.0", epiIneq = "1.0.0",
+          epiReport = "1.0.0", epiFlow = "1.0.0", epiCluster = "1.0.0",
+          epiEval = "1.0.0", epiSeries = "1.0.0", epiSurv = "1.0.0")
+for (pkg in names(pkgs))
+  install.packages(sprintf("%s/%s_%s.tar.gz", base, pkg, pkgs[[pkg]]),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval); library(epiSeries)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval); library(epiSeries); library(epiSurv)
 ```
 
 纯 R，无需编译工具，也不需要 Rtools。开发版安装方式见 [epi-core/README.md](epi-core/README.md)、
 [epi-ingest/README.md](epi-ingest/README.md)、[epi-alert/README.md](epi-alert/README.md)、
 [epi-space/README.md](epi-space/README.md)、[epi-robust/README.md](epi-robust/README.md)、
 [epi-ineq/README.md](epi-ineq/README.md)、[epi-report/README.md](epi-report/README.md)、
-[epi-flow/README.md](epi-flow/README.md)、[epi-cluster/README.md](epi-cluster/README.md)、[epi-eval/README.md](epi-eval/README.md) 与 [epi-series/README.md](epi-series/README.md)。
+[epi-flow/README.md](epi-flow/README.md)、[epi-cluster/README.md](epi-cluster/README.md)、[epi-eval/README.md](epi-eval/README.md)、[epi-series/README.md](epi-series/README.md) 与 [epi-surv/README.md](epi-surv/README.md)。
 
 ## 快速开始
 
@@ -86,6 +89,7 @@ Rscript alert_demo/run_alert.R        # 预警演示：基线 → 分级 → 回
 Rscript space_demo/run_space.R        # 空间演示：Moran → LISA → 热点
 Rscript eval_demo/run_eval.R          # 效果评估演示：ITS + DiD 还原注入
 Rscript series_demo/run_series.R      # 前瞻预测演示：NB2 外推 + 注入识别
+Rscript surv_demo/run_surv.R          # 年龄标化演示：粗率悖论调平 + SMR 还原注入
 Rscript case_panel/run_panel.R        # 面板示例，内置模拟数据
 ```
 
@@ -313,6 +317,45 @@ did$pre_trend                    # 平行趋势检验（识别假设体检）
 `stats::glm` 完成，纯 base R；DiD 先看平行趋势，拒绝时打印会
 明确提示「慎读效应」。
 
+## 用 `epiSeries` 做前瞻预测
+
+```r
+library(epiSeries)
+
+ex <- series_example()          # 自带确定性合成示例（12 地区 × 48 期）
+ex$result                       # 前 45 期拟合、前瞻 3 期：注入上抬 3/3 越过 95% 上界
+ex$backtest                     # 滚动原点回测：先回测再可信
+
+# 自己的数据：NB2 趋势 + 调和季节项外推，区间取负二项分位数
+fc <- series_forecast(contract, horizon = 3)
+bt <- series_backtest(contract, n_test = 6, horizon = 1)
+bt$metrics$coverage95           # 覆盖率 < 0.9 就别急着用点预测
+```
+
+预警的基线带是「同期对照」，前瞻预测是「自身趋势外推」，两者超界
+可以互相印证。Fisher scoring 与轮廓似然 theta 全部自写、纯 base R，
+不引 MASS / forecast。
+
+## 用 `epiSurv` 做年龄标化
+
+```r
+library(epiSurv)
+
+ex <- surv_example()            # 自带确定性合成示例（12 地区 × 4 年龄组）
+ex$asr                          # 直接法：老年区粗率约 2 倍 → ASR 归一
+ex$smr                          # 间接法：注入 1.5× 的地区 SMR ≈ 1.5
+
+# 自己的数据：契约 v0.2 年龄层读入（age 列自动识别）
+core <- read_counts(raw, geo = geo, by_age = TRUE)
+asr <- surv_standardize(core, per = 100000)
+smr <- surv_indirect(core, ref = core_low_risk)   # 参照地区现场估计
+smr$table$flag                  # 高于参照 / 低于参照 / 与参照相容
+```
+
+粗率比较有个经典陷阱：年龄结构不同，粗率就能差一倍。直接法用同一套
+标准权重调平结构差（地区间比较），间接法回答「相比参照高多少倍」
+（小样本更稳），两者可互为印证。纯 base R，不引 epitools / popEpi。
+
 ## 数据与隐私
 
 仓库只包含合成数据：`demo/make_demo_data.R` 用固定种子生成 31 个虚构地区（`D01`–`D31`）的面板，不对应任何真实行政区。所有示例和默认链路都只跑这份数据。
@@ -334,6 +377,7 @@ EpiStack/
 ├── epi-cluster/               # L7：正式 R 包（连通 zone / 时空扫描 / 蒙特卡洛）
 ├── epi-eval/                  # L8：正式 R 包（ITS / DiD / 平行趋势检验）
 ├── epi-series/                # L9：正式 R 包（NB2 前瞻预测 / 滚动回测）
+├── epi-surv/                  # L10：正式 R 包（直接法 ASR / 间接法 SMR / 标准人口）
 ├── ingest_demo/               # L1 演示：合成数据 → 质控单 → 契约等价性
 ├── alert_demo/                # L2 演示：注入暴发 → 回溯评估 → 预警单
 ├── space_demo/                # L3 演示：注入角落聚集 → 热点识别 → 分析单
@@ -344,6 +388,7 @@ EpiStack/
 ├── cluster_demo/              # L7 演示：注入时空聚集 → 扫描还原 → 零假设对照
 ├── eval_demo/                 # L8 演示：注入干预效应 → ITS/DiD 还原 → 零假设对照
 ├── series_demo/               # L9 演示：注入末期上抬 → 前瞻识别 → 零假设对照
+├── surv_demo/                 # L10 演示：粗率悖论调平 → SMR 还原注入 → 零假设对照
 ├── pilot_sim/                 # v1.0 试点：模拟数据全层集成（L1→L5 一条链路）
 ├── demo/                      # 合成数据生成器
 ├── vertical_slice/            # 六层端到端示例
@@ -369,6 +414,7 @@ EpiStack/
 - [epi-cluster/README.md](epi-cluster/README.md) —— L7 包的使用与安装细节
 - [epi-eval/README.md](epi-eval/README.md) —— L8 包的使用与安装细节
 - [epi-series/README.md](epi-series/README.md) —— L9 包的使用与安装细节
+- [epi-surv/README.md](epi-surv/README.md) —— L10 包的使用与安装细节
 
 ## 许可
 

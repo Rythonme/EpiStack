@@ -1,0 +1,22 @@
+Package: epiSurv
+Type: Package
+Title: Age-Standardized Rates and SMR for Surveillance Counts (EpiStack L10)
+Version: 1.0.0
+Authors@R: person("EpiStack", "Authors", email = "epistack@example.com", role = c("aut", "cre"))
+Author: EpiStack Authors [aut, cre]
+Maintainer: EpiStack Authors <epistack@example.com>
+Description: Age-standardization layer (L10) of the EpiStack ecosystem.
+    Direct age-standardized rates (ASR) with delta-method confidence
+    intervals, indirect standardized mortality/incidence ratios (SMR)
+    with exact Poisson intervals, and a built-in world standard
+    population. Inputs are EpiStack contract tables (region / period /
+    count / population, optionally with an age column from contract
+    v0.2). Pure base R: only stats / utils are imported, and every
+    quantity is computed deterministically from the data.
+License: MIT + file LICENSE
+URL: https://github.com/Rythonme/EpiStack
+BugReports: https://github.com/Rythonme/EpiStack/issues
+Depends: R (>= 3.6)
+Imports: stats, utils
+Encoding: UTF-8
+NeedsCompilation: no

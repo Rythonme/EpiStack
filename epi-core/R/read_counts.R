@@ -17,7 +17,8 @@ EPI_FIELD_ALIASES <- list(
   region     = c("region", "province", "prov", "省", "省份", "地区", "地区名称", "area", "county"),
   count      = c("count", "cases", "cases_est", "发病数", "病例数", "报告数", "n", "value"),
   population = c("population", "pop", "人口", "人口数", "pop_total"),
-  disease    = c("disease", "病种", "疾病")
+  disease    = c("disease", "病种", "疾病"),
+  age        = c("age", "age_group", "agegrp", "年龄组", "年龄段")
 )
 
 .epi_pick_col <- function(nms, candidates) {
@@ -45,6 +46,12 @@ EPI_FIELD_ALIASES <- list(
 }
 
 #' 读取并规范化监测计数
+#'
+#' v0.2 起可选支持年龄组维度：原始表携带 age 列时自动识别。
+#' 契约约定——携带 age 列时 population 必须为该年龄组人口。
+#' 默认 by_age = FALSE：按 (date, region, disease) 对年龄组加总，
+#' 产出与无 age 列时完全同构的契约表（下游各层无需感知）；
+#' by_age = TRUE 保留年龄层，供 epiSurv 等年龄别方法直接使用。
 read_counts <- function(x, geo = NULL, mapping = NULL,
                         disease = "DEMO",
                         time_step = c("auto", "week", "month", "quarter", "year"),
@@ -53,6 +60,7 @@ read_counts <- function(x, geo = NULL, mapping = NULL,
                         adj_style = c("rook", "queen"),
                         aliases = NULL,
                         qc = TRUE,
+                        by_age = FALSE,
                         fileEncoding = "UTF-8",
                         strict = TRUE,
                         source_label = NULL) {
@@ -93,10 +101,13 @@ read_counts <- function(x, geo = NULL, mapping = NULL,
   population <- if (!is.na(map$population))
     suppressWarnings(as.numeric(raw[[map$population]])) else rep(NA_real_, n)
   disease_col <- if (!is.na(map$disease)) as.character(raw[[map$disease]]) else rep(disease, n)
+  age_col <- if (!is.na(map$age)) trimws(as.character(raw[[map$age]])) else NULL
+  has_age <- !is.null(age_col) && any(nzchar(age_col))
 
   d <- data.frame(date = dates, region = region, count = count,
                   population = population, disease = disease_col,
                   stringsAsFactors = FALSE)
+  if (has_age) d$age <- age_col
 
   # ---- 4. geo 表规范化 ----
   geo_norm <- NULL
@@ -118,9 +129,10 @@ read_counts <- function(x, geo = NULL, mapping = NULL,
     geo_norm <- g
   }
 
-  # ---- 5. L1 质控 ----
+  # ---- 5. L1 质控（携带 age 列时查重键扩展为 date+region+disease+age） ----
+  qc_keys <- c("date", "region", "disease", if (has_age) "age")
   if (isTRUE(qc)) {
-    q <- epi_qc(d, geo = geo_norm)
+    q <- epi_qc(d, geo = geo_norm, keys = qc_keys)
     clean <- q$data
   } else {
     q <- list(data = d, dropped = 0L,
@@ -130,14 +142,29 @@ read_counts <- function(x, geo = NULL, mapping = NULL,
     clean <- d
   }
 
+  # ---- 5.5 年龄组处理（v0.2，纯增量：无 age 列时本段不执行） ----
+  age_groups <- NULL
+  if (has_age) {
+    if (any(is.na(clean$age)) || any(!nzchar(clean$age)))
+      stop("age 列含缺失或空标签；请补全年龄组后再读入", call. = FALSE)
+    age_groups <- sort(unique(clean$age))
+    if (!isTRUE(by_age)) {
+      # 按 (date, region, disease) 加总：count 求和；
+      # population 任一年龄组缺失则整组置 NA，交由 geo 表的区域总人口回填。
+      clean <- aggregate(cbind(count, population) ~ date + region + disease,
+                         data = clean, FUN = sum)
+    }
+  }
+
   # ---- 6. 补人口分母与地理属性，保持与旧版列兼容 ----
   if (!is.null(geo_norm)) {
     extra <- intersect(c("population", "ses", "row", "col", "region_id", "label"),
                        names(geo_norm))
     g2 <- geo_norm[, c("region", setdiff(extra, "population")), drop = FALSE]
-    if ("population" %in% extra) {
+    if ("population" %in% extra && !(has_age && isTRUE(by_age))) {
       # 只回填 clean 自身的人口列；不要把它塞进待合并的 g2，
       # 否则 merge 会产出 population.x / population.y 而破坏契约。
+      # by_age 模式下 population 是年龄组人口，不能用区域总人口回填。
       fill <- is.na(clean$population)
       repl <- geo_norm$population[match(clean$region[fill], geo_norm$region)]
       clean$population[fill] <- repl
@@ -183,6 +210,8 @@ read_counts <- function(x, geo = NULL, mapping = NULL,
         source     = source_label %||% src,
         n_raw      = n,
         n_clean    = nrow(clean),
+        by_age     = has_age && isTRUE(by_age),
+        age_groups = age_groups,
         created_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S")
       )
     ),

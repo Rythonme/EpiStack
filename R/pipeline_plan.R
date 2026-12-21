@@ -60,7 +60,9 @@ EPI_STACK_PLAN <- list(
     list(id = "L8", name = "epi-eval", role = "干预效果评估 / ITS + DiD",
          current_impl = "formal", impl = "epi-eval/R/*.R", satellite = "epi-eval", since = "2027-11"),
     list(id = "L9", name = "epi-series", role = "负二项前瞻预测 / 滚动回测",
-         current_impl = "formal", impl = "epi-series/R/*.R", satellite = "epi-series", since = "2027-12")
+         current_impl = "formal", impl = "epi-series/R/*.R", satellite = "epi-series", since = "2027-12"),
+    list(id = "L10", name = "epi-surv", role = "年龄标化 / ASR + SMR",
+         current_impl = "formal", impl = "epi-surv/R/*.R", satellite = "epi-surv", since = "2028-01")
   ),
   # 每条流水线是一个可独立运行的 stage；requires 里的私有数据缺失时自动跳过，
   # 因此在没有私有数据的机器与 CI 上也能完整跑通并发布合成数据报告。
@@ -170,6 +172,15 @@ EPI_STACK_PLAN <- list(
       report = "前瞻预测演示.html"
     ),
     list(
+      id = "surv_l10", label = "L10 年龄标化演示：粗率悖论调平 + SMR 还原注入",
+      script = "surv_demo/run_surv.R",
+      layers = c("L10"),
+      privacy = "synthetic", requires = character(0),
+      inputs = c("surv_demo/run_surv.R"),
+      outputs = c("年龄标化演示.html"),
+      report = "年龄标化演示.html"
+    ),
+    list(
       id = "pilot_v1", label = "v1.0 试点：模拟数据全层集成（L1→L5 一条链路）",
       script = "pilot_sim/run_pilot.R",
       layers = c("L1", "L2", "L3", "L3.5", "L4", "L5"),
@@ -207,6 +218,7 @@ EPI_STACK_PLAN <- list(
     "bootstrap_core.R", "bootstrap_ingest.R", "bootstrap_alert.R", "bootstrap_space.R",
     "bootstrap_ineq.R", "bootstrap_robust.R", "bootstrap_report.R", "bootstrap_flow.R",
     "bootstrap_cluster.R", "bootstrap_eval.R", "bootstrap_series.R",
+    "bootstrap_surv.R",
     "R/pipeline_plan.R", "R/epi_json.R",
     "demo/make_demo_data.R",
     "epi-core/DESCRIPTION", "epi-core/NAMESPACE",
@@ -254,6 +266,9 @@ EPI_STACK_PLAN <- list(
     "epi-eval/R/example.R",
     "epi-series/DESCRIPTION", "epi-series/NAMESPACE",
     "epi-series/R/utils.R", "epi-series/R/forecast.R", "epi-series/R/backtest.R",
-    "epi-series/R/example.R"
+    "epi-series/R/example.R",
+    "epi-surv/DESCRIPTION", "epi-surv/NAMESPACE",
+    "epi-surv/R/utils.R", "epi-surv/R/stdpop.R", "epi-surv/R/standardize.R",
+    "epi-surv/R/indirect.R", "epi-surv/R/example.R"
   )
 )

@@ -13,7 +13,8 @@ read_counts(x, geo = NULL, mapping = NULL, disease = "DEMO",
             time_step = c("auto", "week", "month", "quarter", "year"),
             n_periods = NULL, graph = NULL,
             adj_style = c("rook", "queen"), aliases = NULL, qc = TRUE,
-            fileEncoding = "UTF-8", strict = TRUE, source_label = NULL)
+            by_age = FALSE, fileEncoding = "UTF-8", strict = TRUE,
+            source_label = NULL)
 }
 \arguments{
   \item{x}{CSV 文件路径或 data.frame（原始文件只读，绝不回写）。}
@@ -27,6 +28,9 @@ read_counts(x, geo = NULL, mapping = NULL, disease = "DEMO",
   \item{adj_style}{格网邻接风格：rook 或 queen。}
   \item{aliases}{地区别名映射，传给 \code{normalize_region()}。}
   \item{qc}{是否启用质控。}
+  \item{by_age}{原始表携带 age 列时是否保留年龄层。默认 FALSE：按
+  (date, region, disease) 对年龄组加总，产出与无 age 列同构的契约表；
+  TRUE 时保留年龄层，population 必须为年龄组人口。}
   \item{fileEncoding}{CSV 文件编码。}
   \item{strict}{是否对结果执行严格契约校验。}
   \item{source_label}{写入元数据的可读数据源说明。}

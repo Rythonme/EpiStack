@@ -24,9 +24,9 @@ check <- function(label, expr) {
 }
 
 cat("== 契约 schema ==\n")
-check("schema 版本", identical(epi_schema()$version, "0.1.0"))
+check("schema 版本", identical(epi_schema()$version, "0.2.0"))
 check("必需字段", identical(names(epi_schema()$fields),
-                            c("date", "region", "count", "population", "disease")))
+                            c("date", "region", "count", "population", "disease", "age")))
 check("缺列时 strict 报错", inherits(tryCatch(
   validate_contract(data.frame(date = as.Date("2020-01-01"), a = 1)),
   error = function(e) e), "error"))
@@ -113,7 +113,7 @@ g2 <- rbind(g, data.frame(region = "地区2", row = 1L, col = 2L,
 core <- read_counts(csv, geo = g2, time_step = "week")
 check("返回 epi_contract 对象", inherits(core, "epi_contract"))
 check("剔除了 2 行脏数据", identical(core$qc$dropped, 2L))
-check("契约字段齐全", all(names(epi_schema()$fields) %in% names(core$data)))
+check("契约字段齐全", all(EPI_REQUIRED_FIELDS %in% names(core$data)))
 check("兼容旧列名 pop", "pop" %in% names(core$data))
 check("population 从 geo 补齐", all(core$data$population == 100000))
 check("ses 从 geo 合并", all(core$data$ses == 0.4))
@@ -125,5 +125,34 @@ check("auto 推断年粒度", identical(
                          cases_est = c(10, 12, 15), pop = 3.8e7),
               time_step = "auto")$meta$time_step, "year"))
 unlink(csv)
+
+# ---- v0.2 年龄组维度（纯增量） ----
+age_raw <- expand.grid(date = sprintf("2026-%02d", 1:2), region = c("A区", "B区"),
+                       age = c("0-14", "60+"), stringsAsFactors = FALSE)
+age_raw$count <- c(1, 2, 3, 4, 5, 6, 7, 8)
+age_raw$pop   <- c(100, 200, 150, 250, 300, 400, 350, 450)
+ca <- read_counts(age_raw, time_step = "month", mapping = list(population = "pop"))
+check("契约版本 0.2.0", identical(ca$meta$version, "0.2.0"))
+check("age 聚合：4 行（date×region）", nrow(ca$data) == 4L)
+check("age 聚合：计数与人口逐键等于两年龄组之和",
+      all(vapply(seq_len(nrow(ca$data)), function(i) {
+        r <- age_raw[as.Date(paste0(age_raw$date, "-01")) == ca$data$date[i] &
+                       age_raw$region == ca$data$region[i], ]
+        ca$data$count[i] == sum(r$count) && ca$data$population[i] == sum(r$pop)
+      }, logical(1))))
+check("age 聚合：data 不含 age 列（下游同构）", !"age" %in% names(ca$data))
+check("age 聚合：meta 记录年龄组标签",
+      identical(ca$meta$age_groups, c("0-14", "60+")) && ca$meta$by_age == FALSE)
+cab <- read_counts(age_raw, time_step = "month", by_age = TRUE,
+                   mapping = list(population = "pop"))
+check("by_age：8 行年龄层", nrow(cab$data) == 8L && cab$meta$by_age == TRUE)
+check("by_age：主键含 age 校验通过", isTRUE(validate_contract(cab)))
+cad <- read_counts(rbind(age_raw, age_raw[1, ]), time_step = "month", by_age = TRUE,
+                   mapping = list(population = "pop"))
+check("age 维度查重生效", identical(cad$qc$dropped, 1L))
+bad <- age_raw; bad$age[1] <- ""
+check("空年龄标签显式报错", inherits(
+  tryCatch(read_counts(bad, time_step = "month", mapping = list(population = "pop")),
+           error = function(e) e), "error"))
 
 cat(sprintf("\nepiCore 全部 %d 项测试通过\n", pass))

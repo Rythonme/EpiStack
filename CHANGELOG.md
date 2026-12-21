@@ -2,6 +2,39 @@
 
 遵循[语义化版本](https://semver.org/lang/zh-CN/)。每个包独立版本，发布物同时提供源码 tarball。
 
+## v1.4.0 — 2026-12-21
+
+### 契约升级：epiCore 1.1.0（契约 v0.2，年龄组维度）
+
+- `read_counts()` 自动识别原始表的 age 列（age / age_group / 年龄组等别名）
+- 默认 `by_age = FALSE`：按 (date, region, disease) 对年龄组加总，产出与
+  无 age 列同构的契约表——下游各层零感知，全栈行为不变
+- `by_age = TRUE` 保留年龄层，主键扩展为 date+region+disease+age，
+  质控查重同步生效；契约约定携带 age 列时 population 必须为该年龄组人口
+- `epi_schema()` 增加 age 可选字段；`inst/contract/schema.json` 同步 0.2.0
+- golden 基线按口径变更流程更新：仅 3 个版本键 0.1.0→0.2.0，链路 27 项
+  结果分毫未动；epiCore 包测试 37→49 项全过
+
+### 新增 L10：`epiSurv` 1.0.0（年龄标化）
+
+- `surv_standardize()`：直接法 ASR = Σ wᵢ·cᵢ/nᵢ，delta 法 Wald 区间；
+  内置 Segi(1960) 世界标准，自定义分组传 weights 即可
+- `surv_indirect()`：间接法 SMR = D/E，区间为精确 Poisson
+  （`stats::poisson.test`）；参照率可由参照地区现场估计
+- `surv_stdpop()` / `surv_example()` / `surv_methods()`：标准人口、
+  确定性示例、方法一览；5 导出、5 篇中文 Rd、41 项断言
+- 还原验证：老年区/年轻区粗率比 1.66 → ASR 比 0.99（结构差被调平）；
+  注入 1.5× 被 ASR（1.41–1.53 倍）与 SMR（1.45–1.53）同时还原；
+  零假设全部 SMR 区间覆盖 1
+- 新增 `surv_demo/` 演示（粗率悖调平 + 双法还原 + 零假设对照）与
+  `surv_l10` 编排阶段
+
+### 其他
+
+- 主仓：站点新增「年龄标化演示」卡片；CI 门禁补 epi-surv 三段；
+  `--check` 14 阶段全通、端到端基线 37 项不变、二次运行 14 cached
+- 公网 Release v1.4.0 提供 `epiCore_1.1.0.tar.gz` 与 `epiSurv_1.0.0.tar.gz`
+
 ## v1.3.0 — 2026-12-14
 
 ### 新增 L9：`epiSeries` 1.0.0（负二项前瞻预测）

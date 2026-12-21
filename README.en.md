@@ -2,7 +2,7 @@
 
 Turn raw infectious disease surveillance data into aberration alerts, spatial risk maps and health-inequality reports. Pure R, no third-party dependencies, runs offline.
 
-[中文说明](README.md) · Version `v1.3.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
+[中文说明](README.md) · Version `v1.4.0` · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md)
 
 ## What it is
 
@@ -21,8 +21,9 @@ A layered analysis chain. Each layer does one job, and layers talk to each other
 | L7 | `epiCluster` | Poisson space-time scan | table + weights → space-time clusters |
 | L8 | `epiEval` | Intervention evaluation (ITS + DiD) | table + intervention time → effects with CI |
 | L9 | `epiSeries` | Negative binomial forecasting with backtest | table → point forecasts, intervals, coverage |
+| L10 | `epiSurv` | Age standardization (ASR + SMR) | age-stratified table → standardized rates, SMR, intervals |
 
-L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`), L7 (`epiCluster`), L8 (`epiEval`) and L9 (`epiSeries`) are released. All eleven layers install independently.
+L0 (`epiCore`), L1 (`epiIngest`), L2 (`epiAlert`), L3 (`epiSpace`), L3.5 (`epiRobust`), L4 (`epiIneq`), L5 (`epiReport`), L6 (`epiFlow`), L7 (`epiCluster`), L8 (`epiEval`), L9 (`epiSeries`) and L10 (`epiSurv`) are released. All twelve layers install independently.
 
 The contract — every layer reads and writes only these:
 
@@ -40,18 +41,20 @@ W
 ## Install
 
 ```r
-# v1.3.0: install all eleven layers in one loop (or one by one)
-base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.3.0"
-for (pkg in c("epiCore", "epiIngest", "epiAlert", "epiSpace",
-              "epiRobust", "epiIneq", "epiReport", "epiFlow", "epiCluster",
-              "epiEval", "epiSeries"))
-  install.packages(sprintf("%s/%s_1.0.0.tar.gz", base, pkg),
+# v1.4.0: install all twelve layers in one loop (or one by one)
+base <- "https://github.com/Rythonme/EpiStack/releases/download/v1.4.0"
+pkgs <- c(epiCore = "1.1.0", epiIngest = "1.0.0", epiAlert = "1.0.0",
+          epiSpace = "1.0.0", epiRobust = "1.0.0", epiIneq = "1.0.0",
+          epiReport = "1.0.0", epiFlow = "1.0.0", epiCluster = "1.0.0",
+          epiEval = "1.0.0", epiSeries = "1.0.0", epiSurv = "1.0.0")
+for (pkg in names(pkgs))
+  install.packages(sprintf("%s/%s_%s.tar.gz", base, pkg, pkgs[[pkg]]),
                    repos = NULL, type = "source")
 
-library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval); library(epiSeries)
+library(epiCore); library(epiIngest); library(epiAlert); library(epiSpace); library(epiRobust); library(epiIneq); library(epiReport); library(epiFlow); library(epiCluster); library(epiEval); library(epiSeries); library(epiSurv)
 ```
 
-Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md), [epi-cluster/README.md](epi-cluster/README.md), [epi-eval/README.md](epi-eval/README.md) and [epi-series/README.md](epi-series/README.md).
+Plain R, no compiler or Rtools needed. For the development version see [epi-core/README.md](epi-core/README.md), [epi-ingest/README.md](epi-ingest/README.md), [epi-alert/README.md](epi-alert/README.md), [epi-space/README.md](epi-space/README.md), [epi-robust/README.md](epi-robust/README.md), [epi-ineq/README.md](epi-ineq/README.md), [epi-report/README.md](epi-report/README.md), [epi-flow/README.md](epi-flow/README.md), [epi-cluster/README.md](epi-cluster/README.md), [epi-eval/README.md](epi-eval/README.md), [epi-series/README.md](epi-series/README.md) and [epi-surv/README.md](epi-surv/README.md).
 
 ## Quickstart
 
@@ -78,6 +81,7 @@ Rscript pilot_sim/run_pilot.R         # v1.0 integrated pilot, synthetic data
 Rscript alert_demo/run_alert.R        # alerting demo: baseline → grading → retrospective scan
 Rscript space_demo/run_space.R        # spatial demo: Moran → LISA → hotspots
 Rscript series_demo/run_series.R      # forecasting demo: NB2 extrapolation + surge detection
+Rscript surv_demo/run_surv.R          # standardization demo: crude-rate paradox + SMR recovery
 Rscript case_panel/run_panel.R        # panel example, built-in synthetic data
 ```
 
@@ -300,6 +304,28 @@ change the counts, and by how much?" Both models run through `stats::glm`
 in pure base R. For DiD, read the parallel-trend test first — the print
 method flags an explicit warning when it fails.
 
+## Age standardization with `epiSurv`
+
+```r
+library(epiSurv)
+
+ex <- surv_example()      # deterministic demo: 12 regions × 4 age bands
+ex$asr                    # direct method: older regions have ~2× crude rates → ASR equalizes
+ex$smr                    # indirect method: injected regions get SMR ≈ 1.5
+
+# Your own data: contract v0.2 reads the age column automatically
+core <- read_counts(raw, geo = geo, by_age = TRUE)
+asr <- surv_standardize(core, per = 100000)
+smr <- surv_indirect(core, ref = core_low_risk)
+smr$table$flag            # above / below / consistent with reference
+```
+
+Comparing crude rates across regions is a classic trap: different age
+structures alone can produce a 2× gap. Direct standardization levels the
+structure (region-to-region comparison); the indirect method answers
+"how many times above the reference" (more robust for small counts).
+Pure base R, no epitools / popEpi.
+
 ## Prospective forecasting with `epiSeries`
 
 ```r
@@ -344,6 +370,7 @@ EpiStack/
 ├── epi-cluster/               # L7: formal R package (connected zones / space-time scan / Monte Carlo)
 ├── epi-eval/                  # L8: formal R package (ITS / DiD / parallel-trend test)
 ├── epi-series/                # L9: formal R package (NB2 forecasting / rolling backtest)
+├── epi-surv/                  # L10: formal R package (direct ASR / indirect SMR / standard pop)
 ├── ingest_demo/               # L1 demo: synthetic data → QC report → contract check
 ├── alert_demo/                # L2 demo: injected outbreak → retrospective scan → alert sheet
 ├── space_demo/                # L3 demo: injected cluster → hotspot detection → analysis sheet
@@ -354,6 +381,7 @@ EpiStack/
 ├── cluster_demo/              # L7 demo: injected space-time cluster → scan → null control
 ├── eval_demo/                 # L8 demo: injected intervention effect → ITS/DiD recovery → null control
 ├── series_demo/               # L9 demo: injected end-period surge → prospective detection → null control
+├── surv_demo/                 # L10 demo: crude-rate paradox leveled → SMR recovery → null control
 ├── demo/                      # synthetic data generator
 ├── vertical_slice/            # six-layer end-to-end example
 ├── case_panel/                # panel case (synthetic by default, --local for private data)
@@ -377,6 +405,7 @@ EpiStack/
 - [epi-cluster/README.md](epi-cluster/README.md) — L7 package usage and install details
 - [epi-eval/README.md](epi-eval/README.md) — L8 package usage and install details
 - [epi-series/README.md](epi-series/README.md) — L9 package usage and install details
+- [epi-surv/README.md](epi-surv/README.md) — L10 package usage and install details
 
 ## License
 

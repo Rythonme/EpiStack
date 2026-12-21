@@ -17,6 +17,7 @@ EpiStack 按层交付：每层都是一个独立 R 包，层间的契约不变�
 | L7 | `epiCluster` | 已发布 | 连通 zone 生长、Kulldorff 泊松时空扫描、蒙特卡洛 p 值、零假设对照 | [`v1.1.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.1.0) |
 | L8 | `epiEval` | 已发布 | ITS（水平/斜率变化 + 调和季节项）、DiD（双向固定效应）、平行趋势检验 | [`v1.2.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.2.0) |
 | L9 | `epiSeries` | 已发布 | NB2 前瞻预测（趋势 + 调和季节项，区间取 NB 分位数）、滚动原点回测（MAE/RMSE/覆盖率） | [`v1.3.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.3.0) |
+| L10 | `epiSurv` | 已发布 | 直接法 ASR（delta 区间）、间接法 SMR（精确 Poisson 区间）、Segi(1960) 标准人口 | [`v1.4.0`](https://github.com/Rythonme/EpiStack/releases/tag/v1.4.0) |
 
 L7 由正式包 `epiCluster` 承担：纯空间层回答「哪里聚集」，时空扫描同时回答
 「什么时候、哪里」；连通 zone × 连续时间窗全候选一次向量化算完，
@@ -31,6 +32,11 @@ L9 由正式包 `epiSeries` 承担：预警的基线带是「同期对照」，�
 「自身趋势外推」，两者超界互相印证。NB2 的 Fisher scoring 与轮廓似然
 theta 全部自写、纯 base R；预测区间取负二项分位数，过散度自动进宽度；
 `series_backtest()` 强制「先回测再可信」。
+
+L10 由正式包 `epiSurv` 承担：粗率比较的经典陷阱是年龄结构差被误读为
+风险差——直接法用同一把标准权重调平结构（地区间比较），间接法回答
+「相比参照高多少倍」（小样本更稳）。契约随之升级 v0.2（可选年龄组
+维度，纯增量、下游零感知），标化全部纯 base R 完成。
 
 ## v1.0 里程碑（2026-12-04）
 

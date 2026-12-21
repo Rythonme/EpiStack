@@ -1,9 +1,10 @@
 # =============================================================
 # epiCore / contract.R — 统一数据契约 schema 与校验（L0 地基）
 # 零第三方依赖；所有层只认这张长表：date, region, count, population, disease
+# v0.2.0 起可选携带 age 列（年龄组维度）；无 age 列时行为与 v0.1 完全一致
 # =============================================================
 
-EPI_CONTRACT_VERSION <- "0.1.0"
+EPI_CONTRACT_VERSION <- "0.2.0"
 EPI_REQUIRED_FIELDS  <- c("date", "region", "count", "population", "disease")
 
 #' 返回当前版本的契约 schema
@@ -27,11 +28,15 @@ epi_schema <- function(version = EPI_CONTRACT_VERSION) {
       ),
       population = list(
         type = "numeric", required = TRUE,
-        note = "对应人口分母，必须为正数"
+        note = "对应人口分母，必须为正数；携带 age 列时为该年龄组人口"
       ),
       disease = list(
         type = "character", required = TRUE,
         note = "病种代码，例如 DEMO"
+      ),
+      age = list(
+        type = "character", required = FALSE,
+        note = "v0.2 可选年龄组标签；携带时 population 必须为该年龄组人口，主键扩展为 date+region+disease+age"
       )
     ),
     derived    = c("year", "period"),
@@ -85,9 +90,11 @@ validate_contract <- function(x, strict = TRUE, schema = epi_schema()) {
   }
 
   if (all(schema$primary_key %in% names(d))) {
-    ndup <- sum(duplicated(d[schema$primary_key]))
+    pk <- if ("age" %in% names(d)) c(schema$primary_key, "age") else schema$primary_key
+    ndup <- sum(duplicated(d[pk]))
     if (ndup > 0L)
-      problems <- c(problems, sprintf("主键 (date+region+disease) 重复 %d 行", ndup))
+      problems <- c(problems, sprintf("主键 (%s) 重复 %d 行",
+                                      paste(pk, collapse = "+"), ndup))
   }
 
   if (strict && length(problems))
